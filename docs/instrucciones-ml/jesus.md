@@ -53,7 +53,7 @@ detecciones: [
 // mm: largo en mm (puede faltar) · o: "M" modelo, "O" agregado por el operario
 ```
 
-Detalles que ya fija el código del teléfono (`ResultadoMlNube.kt`, PR #55):
+Detalles que ya fija el código del teléfono (`ResultadoMlNube.kt`, PR #55 ya fusionado):
 - Las detecciones agregadas por el operario (`o: "O"`) **no traen `p`**.
 - `mm`, `ml.mmPorPx`, `ml.tallaChoritoMm` y `ml.tallaCholgaMm` faltan si la foto no tenía la referencia.
 - Las reglas aceptan hasta **600** detecciones y conteos de hasta 2000. Las eliminadas por el operario no se suben.
@@ -67,7 +67,14 @@ calcula el área visible antes de dibujar los recuadros (o dibújalos en la vist
 
 En `normalizar(id, d)` (cerca de la línea 1199) agrega `ml` (por defecto `null`) y `detecciones` (por defecto `[]`). Una muestra sin `ml` debe verse **igual que hoy**.
 
+> **Regla del caso ALDEMAR (no negociable):** el conteo con ML se presenta como **experimental**. Nunca decir ni
+> escribir que la app "cuenta automáticamente" de forma real o validada: el operario siempre revisa y corrige, y en la
+> demo se muestra el error contra conteos a mano. Datos solo ficticios o autorizados; nada interno de ALDEMAR en el
+> repo, videos o presentaciones.
+
 ## Paso 4 · Tarjeta "Conteo automático" (≈3 h) · Sáb 28 – Lun 30 nov
+
+Título de la tarjeta: **"Conteo automático (experimental)"** (regla del caso ALDEMAR).
 
 En `abrirDetalle` / `dibujarDetalle` (cerca de la línea 1851), si la muestra trae `ml`:
 - Choritos y cholgas, con su porcentaje del total.
@@ -89,6 +96,23 @@ Chart.js (cerca de la línea 1731): histograma por rangos de 5 mm (30–35 … 9
 - Se redibuja al cambiar el tamaño de la ventana y funciona en el celular.
 
 **Opcional:** "% de cholgas por centro" en el Dashboard; columnas `choritos`, `cholgas` y calibre promedio en la exportación.
+
+## Revisión de Lucas a `feature/ml-portal` (25-nov)
+
+Probado con los datos de prueba corregidos en el emulador: la tarjeta, los porcentajes, la tabla de calibres, el
+histograma, el aviso de corrección y "Ver detecciones" (también en "Ampliar" y en la bandeja de 159) funcionan, y el
+formato calza con el contrato y con `ResultadoMlNube.kt` (`o: "O"` = solo los que **agregó** el operario; un cambio
+de especie no cambia `o`, solo pone `ml.editado = true`). Lo que queda:
+
+1. **Plan B (importante si el modelo no pasa el go/no-go):** en el conteo asistido todas las detecciones vienen con
+   `o: "O"` y sin `p`. Hoy la tarjeta diría "Conteo automático" y "agregó 57 individuos a mano". Si **todas** son
+   `o: "O"`, mejor titular "Conteo asistido" y no mostrar ese aviso.
+2. **Opcional (del informe técnico de Lucas):** marcar la talla mínima legal en el histograma (50 mm chorito, 70 mm
+   cholga) o mostrar "% bajo talla legal" por especie. Le sirve al supervisor; solo si sobra tiempo.
+3. **Cosmético:** los dos porcentajes redondeados pueden sumar 99 % o 101 %. Se arregla calculando uno y restando
+   el otro de 100.
+4. Trae `feature/ml-conteo` y vuelve a correr `npm run cargar`: tus datos de prueba tenían el error de las
+   detecciones (ya corregido) y las conchas ahora miden 45–75 mm, con la referencia arriba a la derecha.
 
 ## Lo que no te toca
 

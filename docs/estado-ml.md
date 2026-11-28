@@ -4,7 +4,26 @@
 > Al terminar una sesión de trabajo, **agrega una entrada al final** (fecha, quién, qué hiciste, qué quedó pendiente)
 > y actualiza las tablas si cambió algo. El plan completo está en [`plan-fase-final.md`](plan-fase-final.md).
 
-**Última actualización:** 2026-11-25 noche (Lucas)
+**Última actualización:** 2026-11-25, tarde (Lucas)
+
+## Novedades (léelas antes de empezar)
+
+Lo que cambió el 25-nov y qué hace cada uno. Cuando lo hayas hecho, no hace falta borrarlo: la próxima persona que
+cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda en la bitácora, §6).
+
+| Para | Qué cambió | Qué hacer |
+|---|---|---|
+| **Todos** | **Protocolo de fotos nuevo** (`instrucciones-ml/equipo.md` §3): luz difusa **desde los dos costados**, nunca solo la del techo; fondo blanco o blanco hueso mate; ninguna concha cortada en el borde; escurrir las mojadas. Imita el montaje que propuso el profesor para Aldemar. También hay una tabla para distinguir chorito y cholga y cuándo usar `duda` | Leer §3 **antes de sacar fotos**. Los PDF de instrucciones que se enviaron antes tienen el protocolo antiguo |
+| **Todos** | Foto `_cal` del set de calibre: los 5 medidos en fila, en el orden de la planilla | Ver `equipo.md` §3 |
+| **Todos** | `src/revisar_etiquetas.py` (MusselApp-ML) revisa tu lote contra la planilla | Correrlo antes de entregar cada lote (`equipo.md` §4) |
+| **Todos** | Lista de la prueba final del 3-dic: [`prueba-final-ml.md`](prueba-final-ml.md) | Revisar qué filas te tocan |
+| **Todos** | **Regla del caso ALDEMAR:** el conteo con ML es **experimental** (nunca "cuenta automáticamente"); título "Conteo automático (experimental)" en la app y el portal. Muestreo real: tramo de ~20 cm esparcido en mesa, 100–200 choritos encimados | Ver aviso al inicio de `equipo.md`, `ramon.md` y `jesus.md`; sacar algunas bandejas densas |
+| **Todos** | **Pre-etiquetado:** la sección 3b del notebook dibuja los recuadros con el modelo pre-entrenado; en Label Studio solo se corrigen. Bandejas: 2 de 3 de una sola especie y 1 de 3 mezclada (`equipo.md` §3) | Usarlo antes de etiquetar (README de MusselApp-ML) |
+| **Todos** | Informe técnico y atlas de chorito/cholga en Drive `MusselApp-ML/referencias/` | Hojear el atlas antes de etiquetar |
+| **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
+| **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
+| **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Ramón y Jesús** | PR #55 fusionado: `Calibre.kt`, `SalidaRfDetr.kt` y `ResultadoMlNube.kt` ya están en la rama base | `git merge origin/feature/ml-conteo` en tu rama |
 
 ## 1. Dónde está cada cosa
 
@@ -13,8 +32,8 @@
 | Plan, calendario y contrato | `docs/plan-fase-final.md` |
 | Instrucciones por persona | `docs/instrucciones-ml/` (`equipo.md`, `ramon.md`, `jesus.md`, `lucas.md`) |
 | Reglas para la IA | `CLAUDE.md` (raíz) |
-| Código ya hecho de Lucas (calibre, post-proceso del modelo, formato para Firestore, reglas) | Rama `feature/ml-reglas`, **PR #55** hacia `feature/ml-conteo` |
-| Entrenamiento (notebook, split, dataset sintético, contrato del `.tflite`) | https://github.com/lucsaldivia-ux/MusselApp-ML |
+| Código ya hecho de Lucas (calibre, post-proceso del modelo, formato para Firestore, reglas) | Ya en `feature/ml-conteo` (PR #55, fusionado) |
+| Entrenamiento (notebook, split, dataset sintético, contrato del `.tflite`, `validar_calibre.py`, `evaluar_tflite.py`) | https://github.com/lucsaldivia-ux/MusselApp-ML |
 | Modelo de prueba para integrar la app | Release `model-v0-sintetico` de MusselApp-ML |
 | Datos de prueba para el portal (emulador) | `scripts/datos-prueba-emulador/` (`npm run cargar`; supervisor RUT 22.222.222-2, PIN 1234, solo en el emulador) |
 | Fotos, etiquetas y checkpoints | Drive `MusselApp-ML` (`dataset_v1/crudas`, `dataset_v1/etiquetas`, `checkpoints`, planilla `planilla_fotos`) |
@@ -26,22 +45,25 @@
 | 0 | Respaldo de Firestore | Lucas | Script listo; falta que Lucas genere la clave y lo ejecute |
 | 1–2 | Fotos y etiquetado | Los 3 | **Sin empezar.** Fotos listas el vie 27, etiquetas el lun 30 |
 | 3 | Split sin fuga + notebook | Lucas | Listo y probado con datos sintéticos. Falta correrlo con fotos reales |
-| 3a | Pre-entrenar con datos públicos | Lucas | Dataset elegido ("mussel" de Stephen, CC BY 4.0). Falta descargarlo (requiere cuenta de Roboflow) |
+| 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
 | 4 | Detector simulado + `CONTEO_ML` | Ramón | Sin empezar |
 | 5 | Room 7 → 8 | Ramón | Sin empezar |
 | 6 | Pantalla de revisión | Ramón | Sin empezar |
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
-| 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado; espera las fotos etiquetadas |
+| 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
 | 10 | `DetectorLiteRt` | Ramón | Se puede adelantar con `model-v0-sintetico` |
-| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **En curso** (`feature/ml-portal`): emulador, lectura de `ml`/`detecciones` y tarjeta "Conteo automático" e histograma de calibres hechos. Faltan los recuadros |
+| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6, revisado por Lucas). Faltan los ajustes de su revisión y el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
 ## 3. Piezas ya hechas que los demás usan (PR #55)
 
-**Decisión (2026-11-25):** el PR #55 queda abierto y lo revisan y fusionan **Jesús o Ramón cuando terminen su parte**
-(es la primera entrega de Lucas; vendrán más PR). Mientras tanto, estos archivos **no están** en `feature/ml-conteo`.
-Si los necesitas antes, trae la rama: `git fetch origin && git merge origin/feature/ml-reglas`.
+El PR #55 se fusionó el 25-nov: estos archivos ya están en `feature/ml-conteo`. Para tenerlos en tu rama:
+`git fetch origin && git merge origin/feature/ml-conteo`.
+
+> **`main` ya tiene `feature/ml-conteo` (PR #56, fusionado por error el 25-nov).** No se publicó nada y la app se
+> comporta igual (el código nuevo aún no se usa). Se decidió **no revertirlo**: revertir una fusión complica la
+> fusión final. Sigue valiendo: **ningún PR hacia `main`** hasta el paso 12.
 
 | Archivo | Para qué sirve | Quién lo usa |
 |---|---|---|
@@ -62,7 +84,8 @@ Si los necesitas antes, trae la rama: `git fetch origin && git merge origin/feat
 
 ## 5. Decisiones abiertas
 
-- Teléfono de prueba para medir el tiempo de inferencia (meta ≤ 1,5 s).
+- Teléfono de prueba para medir el tiempo de inferencia (meta ≤ 1,5 s). En PC con XNNPACK el INT8 tarda 0,22 s, así
+  que la meta se ve alcanzable.
 - Ver también `plan-fase-final.md` §10.
 
 ## 6. Bitácora
@@ -121,3 +144,72 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   foto se ve entera con los mismos recuadros. Se redibuja al cambiar el tamaño de la ventana. Probado con una foto
   16:9 en el marco 4:3: los recuadros calzan en ambas vistas, en computador y celular.
 - Pendiente: probarlo en el emulador y abrir el PR hacia `feature/ml-conteo`.
+
+### 2026-11-25 (después de mediodía) · Lucas
+- Jesús encontró un error en `scripts/datos-prueba-emulador/cargar.mjs`: `detecciones` había quedado dentro de un
+  comentario y no se subía (por eso su portal decía "Sin calibre"). Corregido. Además, las conchas dibujadas medían
+  ~27 mm y quedaban fuera del histograma (30–95 mm): ahora miden 45–75 mm, cada foto tiene su escala (como en la
+  realidad) y la referencia va arriba a la derecha (a la izquierda la tapaba el botón "Ver detecciones").
+  Probado con el portal de `feature/ml-portal` en el emulador: tarjeta, histograma, aviso de corrección y recuadros OK.
+- PR #55 fusionado por Jesús en `feature/ml-conteo`. PR #56 (`feature/ml-conteo` → `main`) fusionado por error;
+  no se revierte (ver §3). `CLAUDE.md` ahora lo dice explícito.
+- MusselApp-ML: `src/evaluar_tflite.py` mide el `.tflite` (el archivo que corre en el teléfono) contra las metas del
+  go/no-go, con el mismo pre y post-proceso que la app; compara INT8 con FP16/FP32 y exporta predicciones COCO para
+  `validar_calibre.py`. Con `model-v0-sintetico`: INT8 error de conteo 1,4 %, recall de chorito 98,3 %, confusión 0 %.
+- **Sorpresa:** en Windows, el intérprete de `ai-edge-litert` corre sin XNNPACK: 2,5–5 s por foto en vez de 0,22 s, y
+  con el FP16 daba resultados erróneos. El "~5 s en PC" que decía `ramon.md` venía de ahí; corregido. En Android
+  XNNPACK viene activo por defecto (no apagarlo).
+
+### 2026-11-25 (tarde) · Lucas
+- Protocolo de fotos y etiquetado actualizado en `equipo.md` con el montaje que propuso el profesor (cámara a 90°,
+  luz difusa a ambos lados, fondo blanco mate, borde libre, separadas) y con el informe técnico y el atlas de Lucas
+  (luz de costado para ver las costillas, color de la cholga chica, contorno, casos para `duda`). PDF en Drive
+  `MusselApp-ML/referencias/`.
+- En Aldemar se acordó bandeja blanco hueso y muestreo **por kilo**. Contar por kilo sería un campo nuevo: queda para
+  después de esta fase (anotado en `plan-fase-final.md` §10).
+- MusselApp-ML: `src/revisar_etiquetas.py` (compara cada lote con la planilla: faltantes, sin referencia, duplicados,
+  exceso de `duda`, nombres, fotos `_cal`). Autoprueba OK. Licencia del dataset de Stephen confirmada: CC BY 4.0.
+- `docs/prueba-final-ml.md`: lista de la prueba del 3-dic por bloques (app sana, conteo, sincronización, portal,
+  demo, publicación) con responsable.
+- Revisada la rama `feature/ml-portal`: funciona con los datos de prueba; notas para Jesús en `jesus.md`.
+- Nueva sección "Novedades" al inicio de este archivo y `CLAUDE.md` pide leerla primero.
+
+### 2026-11-25 (atardecer) · Lucas
+- El pre-entrenamiento del notebook dependía de la sección 2 (que exige nuestras etiquetas) y usaba las 3 clases del
+  dataset de Stephen. Ahora la sección 3 corre sola y `src/preparar_externo.py` deja solo la clase mejillón.
+- Probado en CPU con un export falso al estilo Roboflow: pre-entreno de 1 clase → entrenamiento de 3 clases desde esos
+  pesos → predicción con chorito, cholga y referencia. RF-DETR amplía la capa de clases solo (avisa con un WARNING).
+- `lucas.md`: lista de lo que Lucas hace al llegar a casa (respaldo, dataset, pre-entreno en Colab, referencia, fotos).
+- Recomendado: un entrenamiento de ensayo el dom 29 o lun 30 con el primer lote etiquetado, para no descubrir
+  problemas recién el mar 1.
+
+### 2026-11-25 (noche) · Lucas
+- **Pre-entrenamiento hecho** en Colab (T4) con el dataset "mussel" de Stephen (CC BY 4.0), solo la clase mejillón:
+  400 fotos de entrenamiento, 50 de validación, 51 de prueba. 15 épocas en ~13 minutos (no 1–2 horas).
+  Validación: mAP@50 0,97, mAP@50:95 0,88, mAR 0,96. Pesos en Drive `checkpoints/preentreno_externo/`.
+- **Sorpresa:** el export de Roboflow trae solo `train/`; `preparar_externo.py` ahora lo separa en 80/10/10.
+- No se usaron fotos de cholgas cocidas: el modelo debe aprender conchas crudas, cerradas y sueltas.
+- La pauta de la EFT (esta fase) aún no existe; las de las evaluaciones 4 y 5 pedían defensa individual y una
+  modificación en vivo (ejemplo: campo "peso de muestra"). Conviene que cada uno pueda explicar la parte ML.
+- **Pre-etiquetado** (`src/preetiquetar.py` + sección 3b del notebook): el modelo pre-entrenado dibuja las conchas, un
+  detector clásico la referencia, y la especie sale de la planilla si la bandeja es de una sola especie. Exporta
+  tareas para Label Studio. Probado en Colab con 4 fotos reales de cholgas (en olla): acercamientos perfectos; en
+  montones propone ~10 de ~20 con umbral 0,15–0,20. **Falta probar** la importación en Label Studio.
+- Protocolo: 2 de cada 3 bandejas de una sola especie (se pre-etiquetan con especie) y 1 de 3 mezclada.
+- Informe de Lucas sobre el caso ALDEMAR (desde el AVA): el caso **prohíbe afirmar conteo automático real**; el ML va
+  como "conteo experimental de imágenes", con corrección del operario y su error contra conteos a mano. Agregado a
+  `equipo.md`, `ramon.md`, `jesus.md` y al plan.
+- El muestreo real es un tramo de ~20 cm de cuerda esparcido en una mesa (en las fotos del caso, metálica) con 100–200
+  choritos encimados. El protocolo ahora pide algunas bandejas densas. Las **14 fotos reales** de la carpeta del
+  profesor serán la **prueba externa** (paso 9a de Lucas); no están en el Drive del equipo todavía.
+
+### 2026-11-25 (noche, más tarde) · Lucas
+- Las **14 fotos reales del caso ALDEMAR** ya están en Drive `dataset_v1/aldemar_terreno/`. Qué son:
+  1 muestra completa amontonada sobre bandeja blanca (~200+ choritos), 2 fotos de los **30 medidos en filas** (una con
+  regla), 9 de un chorito en el **pie de metro**, 1 con 2 choritos y 1 del **cuaderno de terreno**:
+  "Línea PT=2 = 207 · N choros = 282 · medidos 30 · N cholgas = 10" y 30 largos (≈ 29–44 mm, promedio ≈ 35 mm; lectura
+  a mano de la letra, revisar). O sea: cuentan todo, separan cholgas, y miden 30 en fila: igual a nuestra foto `_cal`.
+- Pre-etiquetado sobre ellas: los 30 en fila salen exactos; la muestra densa da **0 sin teselas y 150 con 3×3**.
+  Agregado `--teselas` (con la foto completa y descarte de pedazos de conchas cortadas). Ver README de MusselApp-ML.
+- **Riesgo nuevo:** el teléfono también necesitará teselar las muestras densas (más tiempo). Se decide el mié 2.
+- Los choritos del caso son chicos (≈ 29–44 mm): el histograma del portal (30–95 mm) igual sirve; el `<30` existe.
