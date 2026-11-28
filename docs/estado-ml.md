@@ -210,4 +210,9 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Jesús y Ramón ya son editores de toda la carpeta `MusselApp-ML` del Drive: pueden subir directo a `subidas_lucas/`
   (o a una carpeta con su nombre) y avisar.
 - Para pre-etiquetarlas: sección 3b con `AUTOR = "JC"`, `--especie chorito` y `TESELAS = 3` en las bandejas densas.
+- **Pre-etiquetado hecho (Colab, T4, ~3 min):** las 75 fotos de Jesús con `AUTOR = "JC"`, `TESELAS = 3` y
+  `--especie chorito`. Salida en Drive `dataset_v1/preetiquetas/tareas_JC.json` (3091 recuadros; mediana 32 por
+  foto, de 16 a 85) y vistas previas en `preetiquetas/vista/`. Revisión a ojo: bandeja separada (M027, 16 conchas)
+  **exacta**; bandeja densa (M002_JC_05, 85) encuentra casi todas pero con **recuadros repetidos y algunos corridos**:
+  en Label Studio, en las densas, borrar duplicados y ajustar bordes con calma. Ninguna trae referencia (esperado).
 - **Falta lo más importante: cholgas.** Sin ellas el modelo no aprende a distinguir especies.
