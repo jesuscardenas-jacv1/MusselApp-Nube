@@ -43,7 +43,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | Paso | Qué | Quién | Estado |
 |---|---|---|---|
 | 0 | Respaldo de Firestore | Lucas | Script listo; falta que Lucas genere la clave y lo ejecute |
-| 1–2 | Fotos y etiquetado | Los 3 | **Sin empezar.** Fotos listas el vie 27, etiquetas el lun 30 |
+| 1–2 | Fotos y etiquetado | Los 3 | Lucas: 13 fotos (M200–M208, **solo choritos**, sin referencia) en `crudas/`. Faltan cholgas y fotos con el cuadrado de 40 mm. Jesús y Ramón: sin noticias |
 | 3 | Split sin fuga + notebook | Lucas | Listo y probado con datos sintéticos. Falta correrlo con fotos reales |
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
 | 4 | Detector simulado + `CONTEO_ML` | Ramón | Sin empezar |
@@ -193,3 +193,13 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   Agregado `--teselas` (con la foto completa y descarte de pedazos de conchas cortadas). Ver README de MusselApp-ML.
 - **Riesgo nuevo:** el teléfono también necesitará teselar las muestras densas (más tiempo). Se decide el mié 2.
 - Los choritos del caso son chicos (≈ 29–44 mm): el histograma del portal (30–95 mm) igual sirve; el `<30` existe.
+
+### 2026-11-28 · Lucas
+- Fotos de la feria (26-nov): montones en puestos, con personas y letreros. **No van al dataset**; sirven solo como
+  referencia de especie (letreros "choritos" / "cholga").
+- Fotos de ayudantes (28-nov): 19 recibidas, 13 útiles copiadas a Drive `dataset_v1/crudas/` como M200–M208
+  (9 bandejas, ~26 a ~80 conchas cada una, separadas y densas, sobre paño blanco, desde arriba, mucho fouling).
+  **Solo choritos** (confirmado). Descartadas: 3 borrosas, 1 repetida, 1 con pies y mano. Ninguna trae el cuadrado
+  de 40 mm: sirven para contar y especie, **no para calibre**. Conteo a mano: no hay; se cuenta al etiquetar.
+- Para pre-etiquetarlas: sección 3b con `--especie chorito` (y `TESELAS = 3` en M201, M207 y M208, las densas).
+- **Falta lo más importante: cholgas.** Sin ellas el modelo no aprende a distinguir especies.
