@@ -4,7 +4,7 @@
 > Al terminar una sesión de trabajo, **agrega una entrada al final** (fecha, quién, qué hiciste, qué quedó pendiente)
 > y actualiza las tablas si cambió algo. El plan completo está en [`plan-fase-final.md`](plan-fase-final.md).
 
-**Última actualización:** 2026-11-25, tarde (Lucas)
+**Última actualización:** 2026-11-28 (Lucas)
 
 ## Novedades (léelas antes de empezar)
 
@@ -23,6 +23,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Todos** | **Primeras fotos del dataset (28-nov):** 75 de Jesús en `crudas/` como `M001–M035_JC` (solo choritos, sin referencia). **Faltan cholgas** y fotos con el cuadrado de 40 mm. Jesús y Ramón son editores del Drive `MusselApp-ML` | Subir fotos nuevas a `dataset_v1/subidas_lucas/` y avisar. Prioridad: **bandejas de cholgas** con referencia |
 | **Ramón y Jesús** | PR #55 fusionado: `Calibre.kt`, `SalidaRfDetr.kt` y `ResultadoMlNube.kt` ya están en la rama base | `git merge origin/feature/ml-conteo` en tu rama |
 
 ## 1. Dónde está cada cosa
@@ -43,7 +44,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | Paso | Qué | Quién | Estado |
 |---|---|---|---|
 | 0 | Respaldo de Firestore | Lucas | Script listo; falta que Lucas genere la clave y lo ejecute |
-| 1–2 | Fotos y etiquetado | Los 3 | Lucas: 13 fotos (M200–M208, **solo choritos**, sin referencia) en `crudas/`. Faltan cholgas y fotos con el cuadrado de 40 mm. Jesús y Ramón: sin noticias |
+| 1–2 | Fotos y etiquetado | Los 3 | Jesús: 75 fotos útiles (M001–M035_JC, 35 bandejas, **solo choritos**, sin referencia) en `crudas/`. Faltan cholgas y fotos con el cuadrado de 40 mm. Ramón y Lucas: pendientes |
 | 3 | Split sin fuga + notebook | Lucas | Listo y probado con datos sintéticos. Falta correrlo con fotos reales |
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
 | 4 | Detector simulado + `CONTEO_ML` | Ramón | Sin empezar |
@@ -197,9 +198,16 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 ### 2026-11-28 · Lucas
 - Fotos de la feria (26-nov): montones en puestos, con personas y letreros. **No van al dataset**; sirven solo como
   referencia de especie (letreros "choritos" / "cholga").
-- Fotos de ayudantes (28-nov): 19 recibidas, 13 útiles copiadas a Drive `dataset_v1/crudas/` como M200–M208
-  (9 bandejas, ~26 a ~80 conchas cada una, separadas y densas, sobre paño blanco, desde arriba, mucho fouling).
-  **Solo choritos** (confirmado). Descartadas: 3 borrosas, 1 repetida, 1 con pies y mano. Ninguna trae el cuadrado
-  de 40 mm: sirven para contar y especie, **no para calibre**. Conteo a mano: no hay; se cuenta al etiquetar.
-- Para pre-etiquetarlas: sección 3b con `--especie chorito` (y `TESELAS = 3` en M201, M207 y M208, las densas).
+- Fotos de **Jesús** (28-nov, subidas a `dataset_v1/subidas_lucas/`): **100 fotos**. Descartadas 20 borrosas y 5
+  repetidas o casi iguales → **75 útiles**, agrupadas en **35 bandejas** (por parecido de imagen) y copiadas a
+  `dataset_v1/crudas/` como `M001_JC_01.jpg` … `M035_JC_02.jpg` (el número final es la foto dentro de la bandeja).
+  Paño blanco, desde arriba, mucho fouling, separadas y densas. **Solo choritos** (confirmado). Ninguna trae el
+  cuadrado de 40 mm: sirven para contar y especie, **no para calibre**. Conteo a mano: no hay; se cuenta al etiquetar.
+- Ojo: muchas fotos de una misma bandeja son las mismas conchas reordenadas. Al separar train/valid/test, **toda la
+  bandeja va al mismo lado** (si no, el test sale optimista). La prueba externa siguen siendo las 14 fotos de ALDEMAR.
+- Corrección: una entrada anterior de hoy las llamó "M200–M208 de Lucas" (13 copias); estaban mal atribuidas y se
+  borraron. Las fotos son de Jesús.
+- Jesús y Ramón ya son editores de toda la carpeta `MusselApp-ML` del Drive: pueden subir directo a `subidas_lucas/`
+  (o a una carpeta con su nombre) y avisar.
+- Para pre-etiquetarlas: sección 3b con `AUTOR = "JC"`, `--especie chorito` y `TESELAS = 3` en las bandejas densas.
 - **Falta lo más importante: cholgas.** Sin ellas el modelo no aprende a distinguir especies.
