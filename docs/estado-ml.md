@@ -4,7 +4,7 @@
 > Al terminar una sesión de trabajo, **agrega una entrada al final** (fecha, quién, qué hiciste, qué quedó pendiente)
 > y actualiza las tablas si cambió algo. El plan completo está en [`plan-fase-final.md`](plan-fase-final.md).
 
-**Última actualización:** 2026-11-28 (Lucas)
+**Última actualización:** 2026-11-29 (Ramón)
 
 ## Novedades (léelas antes de empezar)
 
@@ -46,7 +46,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | Paso | Qué | Quién | Estado |
 |---|---|---|---|
 | 0 | Respaldo de Firestore | Lucas | Script listo; falta que Lucas genere la clave y lo ejecute |
-| 1–2 | Fotos y etiquetado | Los 3 | Jesús: 75 fotos útiles (M001–M035_JC, 35 bandejas, **solo choritos**, sin referencia) en `crudas/`. Faltan cholgas y fotos con el cuadrado de 40 mm. Ramón y Lucas: pendientes |
+| 1–2 | Fotos y etiquetado | Los 3 | Jesús: 75 fotos útiles (M001–M035_JC, 35 bandejas, **solo choritos**, sin referencia) en `crudas/`. Ramón (29-nov): 89 fotos M100–M105_RO **con el cuadrado de 40 mm** en `subidas_lucas/` (M101 y M103 con cholgas; M102–M105 densas). Faltan más cholgas. Lucas: pendiente |
 | 3 | Split sin fuga + notebook | Lucas | Listo y probado con datos sintéticos. Falta correrlo con fotos reales |
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
 | 4 | Detector simulado + `CONTEO_ML` | Ramón | **Hecho** en `feature/ml-app` (5 pruebas unitarias). Falta PR |
@@ -234,3 +234,15 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   **exacta**; bandeja densa (M002_JC_05, 85) encuentra casi todas pero con **recuadros repetidos y algunos corridos**:
   en Label Studio, en las densas, borrar duplicados y ajustar bordes con calma. Ninguna trae referencia (esperado).
 - **Falta lo más importante: cholgas.** Sin ellas el modelo no aprende a distinguir especies.
+
+### 2026-11-29 · Ramón
+- **Fotos subidas** a Drive `dataset_v1/subidas_lucas/`: **89 fotos**, bandejas **M100–M105_RO**, todas con el
+  cuadrado de 40 mm (hecho a mano en cartulina negra, comprobado con regla), cámara del iPhone en JPG, desde arriba,
+  sobre fondo blanco. M100: esparcidas, casi solo choritos. M101: en filas, mezcladas con cholgas. M102–M104:
+  montones densos (como en ALDEMAR). M105: densas algo más esparcidas.
+- Se descartaron 16 antes de subir (concha cortada en el borde, fotos inclinadas, primeros planos sin referencia).
+- Ojo para el split: son **ráfagas** (muchas casi iguales) y **todas las bandejas son del mismo lote de conchas**:
+  conviene dejarlas juntas del mismo lado. En algunas se ve el borde del congelador.
+- Conteo a mano por bandeja en `planilla_fotos`: pendiente (si no, se cuenta al etiquetar).
+- `feature/ml-app` al día con `feature/ml-conteo` (conflicto solo en esta bitácora; se dejaron ambas entradas).
+  Pruebas: 235 unitarias en verde. PR de los pasos 4 y 5 aún sin abrir.
