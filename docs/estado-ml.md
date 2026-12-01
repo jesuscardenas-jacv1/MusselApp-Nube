@@ -361,4 +361,12 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - La tarjeta experimental se destaca: cabecera ámbar con la insignia **EXPERIMENTAL**. El texto accesible sigue siendo "Conteo automático (experimental)". En "Conteo asistido" no aparece.
 - Probado en el emulador con `npm run cargar` (P001 a P006) y en una copia local con datos inyectados (todo `o: "O"`; 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
 - Pendiente: abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
+- **Presentación adelantada al miércoles 2.** Integración local (rama `integracion`, sin subir) de `feature/ml-conteo`
+  + #60 (revisión) + #62 (subida) + #63 (DetectorLiteRt con model_v2): sin conflictos, `assembleDebug
+  testDebugUnitTest` en verde con **267 pruebas**. La revisión guarda `ml_*` y las detecciones, NubeSync las sube y el
+  portal las muestra: el circuito queda completo en código.
+- APK de demo con `model_v2.tflite` adentro: `C:\MusselApp-fotos\demo\MusselApp-demo-ml.apk` (80 MB, debug, CONTEO_ML encendido).
+- No se pudo probar en el emulador Android de este PC (sin aceleración por hardware). **Ramón lo prueba en el teléfono
+  de prueba** (foto → recuadros y tiempo → corregir especie, quitar y agregar → guardar → portal) y, si sale bien,
+  fusiona #60, #62 y #63 en ese orden.
 
