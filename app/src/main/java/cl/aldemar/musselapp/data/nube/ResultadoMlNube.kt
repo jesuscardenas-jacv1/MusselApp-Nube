@@ -1,5 +1,9 @@
 package cl.aldemar.musselapp.data.nube
 
+import cl.aldemar.musselapp.data.local.entidad.DeteccionEntity
+import cl.aldemar.musselapp.data.local.entidad.MuestraEntity
+import cl.aldemar.musselapp.data.local.entidad.OrigenDeteccion
+import cl.aldemar.musselapp.data.ml.Especie
 import cl.aldemar.musselapp.data.ml.ResumenCalibre
 import kotlin.math.roundToInt
 
@@ -47,6 +51,26 @@ object ResultadoMlNube {
             put("editado", editado)
         }
         return mapOf("ml" to ml, "detecciones" to detecciones.take(MAX_DETECCIONES).map(::aMapa))
+    }
+
+    /**
+     * Campos `ml` y `detecciones` de una muestra guardada en Room (v8), o null si se contó a mano
+     * (`ml_total` vacío). Se suben solo las detecciones vigentes: sin las que quitó el operario ni la referencia.
+     */
+    fun desdeLocal(muestra: MuestraEntity, detecciones: List<DeteccionEntity>): Map<String, Any>? {
+        if (muestra.mlTotal == null) return null
+        val vigentes = detecciones
+            .filter { !it.eliminada && it.especie != Especie.REFERENCIA }
+            .map {
+                DeteccionNube(
+                    esCholga = it.especie == Especie.CHOLGA,
+                    confianza = if (it.origen == OrigenDeteccion.OPERARIO) null else it.confianza,
+                    x = it.x, y = it.y, ancho = it.ancho, alto = it.alto,
+                    largoMm = it.largoMm,
+                    agregadaPorOperario = it.origen == OrigenDeteccion.OPERARIO,
+                )
+            }
+        return aCampos(muestra.mlModeloVersion ?: "sin-version", vigentes, muestra.mlMmPorPx, muestra.mlEditado)
     }
 
     private fun aMapa(d: DeteccionNube): Map<String, Any> = buildMap {

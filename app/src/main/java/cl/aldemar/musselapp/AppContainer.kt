@@ -13,6 +13,8 @@ import cl.aldemar.musselapp.data.nube.Conectividad
 import cl.aldemar.musselapp.data.nube.EnvioPendientes
 import cl.aldemar.musselapp.data.nube.Notificador
 import cl.aldemar.musselapp.data.nube.NubeSync
+import cl.aldemar.musselapp.data.nube.ResultadoMlNube
+import kotlinx.coroutines.flow.first
 import cl.aldemar.musselapp.data.repository.AuthRepository
 import cl.aldemar.musselapp.data.repository.BloqueoLogin
 import cl.aldemar.musselapp.data.repository.CatalogoRepository
@@ -49,7 +51,11 @@ class AppContainer(context: Context) {
 
     private val notificador by lazy { Notificador(appContext) }
 
-    val muestraRepository: MuestraRepository by lazy { RoomMuestraRepository(database, alcanceApp, nube = NubeSync(appContext), clima = ClimaRepository(),
+    val muestraRepository: MuestraRepository by lazy { RoomMuestraRepository(database, alcanceApp, nube = NubeSync(appContext, camposMl = { id ->
+                // Conteo automático de la muestra (Room v8) para subirlo a la nube; null si se contó a mano
+                database.muestraDao().observarPorId(id).first()?.muestra
+                    ?.let { ResultadoMlNube.desdeLocal(it, database.deteccionDao().deMuestra(id)) }
+            }), clima = ClimaRepository(),
             // Backend Spring Boot de la defensa: solo en la versión de depuración, y si está apagado no molesta
             backend = if (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) BackendSync(appContext) else null,
             alRevisar = { muestra, estado, comentario ->
