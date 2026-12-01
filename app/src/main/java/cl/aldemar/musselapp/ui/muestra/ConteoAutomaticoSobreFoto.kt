@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +49,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import cl.aldemar.musselapp.data.ml.Especie
 import cl.aldemar.musselapp.data.ml.RevisionConteo
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Colores por especie (los mismos del portal): chorito verde azulado, cholga ámbar; la referencia, azul. */
 internal val ColorChorito = Color(0xFF0F766E)
@@ -56,7 +59,8 @@ private val ColorReferencia = Color(0xFF2563EB)
 
 /**
  * Revisión del conteo automático a pantalla completa (paso 6). El modelo ya puso las marcas; el operario
- * las corrige: tocar cambia chorito → cholga → quitar, y mantener presionado agrega una de la especie elegida.
+ * las corrige: tocar una concha cambia chorito → cholga → quitar; tocar donde no hay ninguna (o mantener
+ * presionado, aunque haya otra encima) agrega una de la especie elegida. "Usar" entrega también la talla media.
  * Es experimental (regla del caso ALDEMAR): el operario siempre revisa antes de usarlo.
  */
 @Composable
@@ -65,7 +69,7 @@ fun ConteoAutomaticoSobreFoto(
     tramoCm: Int?,
     revision: RevisionConteo,
     onCambiar: (RevisionConteo) -> Unit,
-    onUsar: (choritosIndM: Int, cholgasIndM: Int) -> Unit,
+    onUsar: (choritosIndM: Int, cholgasIndM: Int, tallaMm: Int?) -> Unit,
     onCerrar: () -> Unit,
 ) {
     Dialog(onDismissRequest = onCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -80,13 +84,16 @@ internal fun RevisionSobreImagen(
     tramoCm: Int?,
     revision: RevisionConteo,
     onCambiar: (RevisionConteo) -> Unit,
-    onUsar: (choritosIndM: Int, cholgasIndM: Int) -> Unit,
+    onUsar: (choritosIndM: Int, cholgasIndM: Int, tallaMm: Int?) -> Unit,
     onCerrar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var escala by remember { mutableFloatStateOf(1f) }
     var desplazamiento by remember { mutableStateOf(Offset.Zero) }
     var especieNueva by remember { mutableStateOf(Especie.CHORITO) }
+    var verRecuadros by remember { mutableStateOf(false) }
+    // Centro de la última concha tocada o agregada: se dibuja su recuadro para ver qué cambió
+    var seleccion by remember { mutableStateOf<Offset?>(null) }
     // Los gestos se registran una vez: leen siempre la revisión, la especie y la acción más recientes
     val revisionActual by rememberUpdatedState(revision)
     val especieActual by rememberUpdatedState(especieNueva)
@@ -97,6 +104,9 @@ internal fun RevisionSobreImagen(
     val tramoValido = tramoCm != null && tramoCm in 1..TRAMO_MAXIMO_CM
     val choritosIndM = if (tramoValido) revision.choritosPorMetro(tramoCm) else null
     val cholgasIndM = if (tramoValido) revision.cholgasPorMetro(tramoCm) else null
+    val tallaChoritos = revision.tallaMediaMm(Especie.CHORITO)
+    val tallaCholgas = revision.tallaMediaMm(Especie.CHOLGA)
+    val tallaMm = tallaChoritos?.roundToInt()?.takeIf { it in 1..TALLA_MAXIMA_MM }
     val valido = choritosIndM != null && choritosIndM in 1..CONTEO_MAXIMO_IND_M &&
         cholgasIndM != null && cholgasIndM in 0..CONTEO_MAXIMO_IND_M
 
@@ -108,10 +118,23 @@ internal fun RevisionSobreImagen(
             IconButton(onClick = onCerrar) {
                 Icon(Icons.Filled.Close, contentDescription = "Cerrar el conteo automático", tint = Color.White)
             }
-            Text("Conteo automático (experimental)", color = Color.White, style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Conteo automático (experimental)",
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { verRecuadros = !verRecuadros }) {
+                Icon(
+                    Icons.Filled.CropFree,
+                    contentDescription = if (verRecuadros) "Ocultar recuadros" else "Ver recuadros",
+                    tint = if (verRecuadros) Color.White else Paleta.TextoSobreOscuro.copy(alpha = 0.6f),
+                )
+            }
         }
         Text(
-            text = "Toca una marca: chorito → cholga → quitar. Mantén presionado para agregar. Pellizca para acercar.",
+            text = "Toca una concha marcada para cambiarla: chorito → cholga → quitar. Toca donde falta una para agregarla " +
+                "(o mantén presionado si hay otra encima). Pellizca para acercar.",
             color = Paleta.TextoSobreOscuro,
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -144,13 +167,20 @@ internal fun RevisionSobreImagen(
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onTap = { p ->
-                                val radioPx = with(densidad) { RADIO_TOQUE_ML.toPx() } / escala
-                                onCambiarActual(
-                                    revisionActual.tocar(p.x / size.width, p.y / size.height, radioPx / size.height, proporcion),
-                                )
+                                val radio = with(densidad) { RADIO_TOQUE_ML.toPx() } / escala / size.height
+                                val px = p.x / size.width
+                                val py = p.y / size.height
+                                val actual = revisionActual
+                                val tocada = actual.cual(px, py, radio, proporcion)?.let { actual.detecciones[it] }
+                                val nueva = actual.tocarOAgregar(px, py, radio, proporcion, especieActual)
+                                val marcada = tocada ?: nueva.detecciones.last()
+                                seleccion = Offset(marcada.centroX, marcada.centroY)
+                                onCambiarActual(nueva)
                             },
                             onLongPress = { p ->
-                                onCambiarActual(revisionActual.agregar(p.x / size.width, p.y / size.height, especieActual))
+                                val nueva = revisionActual.agregar(p.x / size.width, p.y / size.height, especieActual)
+                                seleccion = nueva.detecciones.last().let { Offset(it.centroX, it.centroY) }
+                                onCambiarActual(nueva)
                             },
                         )
                     },
@@ -173,14 +203,18 @@ internal fun RevisionSobreImagen(
                             style = Stroke(width = 3.dp.toPx() / escala),
                         )
                     }
+                    val elegida = seleccion
                     revision.vigentes.forEach { d ->
                         val color = if (d.especie == Especie.CHOLGA) ColorCholga else ColorChorito
-                        drawRect(
-                            color.copy(alpha = 0.8f),
-                            Offset(d.x * size.width, d.y * size.height),
-                            Size(d.ancho * size.width, d.alto * size.height),
-                            style = recuadro,
-                        )
+                        val esLaElegida = elegida != null && abs(d.centroX - elegida.x) < 1e-4f && abs(d.centroY - elegida.y) < 1e-4f
+                        if (verRecuadros || esLaElegida) {
+                            drawRect(
+                                if (esLaElegida) Color.White else color.copy(alpha = 0.8f),
+                                Offset(d.x * size.width, d.y * size.height),
+                                Size(d.ancho * size.width, d.alto * size.height),
+                                style = if (esLaElegida) borde else recuadro,
+                            )
+                        }
                         val centro = Offset(d.centroX * size.width, d.centroY * size.height)
                         drawCircle(color, radio, centro)
                         drawCircle(Color.White, radio, centro, style = borde)
@@ -202,6 +236,23 @@ internal fun RevisionSobreImagen(
                 color = Paleta.Texto,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag(ETIQUETA_RESUMEN_ML),
+            )
+            Text(
+                text = when {
+                    tallaChoritos == null && tallaCholgas == null -> "Talla: sin calibre (falta el cuadrado de 40 mm)"
+                    else -> "Talla media: " + listOfNotNull(
+                        tallaChoritos?.let { "choritos ${it.roundToInt()} mm" },
+                        tallaCholgas?.let { "cholgas ${it.roundToInt()} mm" },
+                    ).joinToString(" · ")
+                },
+                color = Paleta.TextoSuave,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            // model_v1 casi no reconoce la cholga (recall 10 %): la especie la corrige el operario
+            Text(
+                "El modelo aún no distingue bien las cholgas: tócalas para marcarlas.",
+                color = Paleta.Error,
+                style = MaterialTheme.typography.bodySmall,
             )
             revision.avisos.forEach { aviso ->
                 Text(aviso, color = Paleta.Error, style = MaterialTheme.typography.bodySmall)
@@ -225,12 +276,15 @@ internal fun RevisionSobreImagen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             BotonSecundario("Deshacer", Icons.AutoMirrored.Filled.Undo) {
-                if (revision.puedeDeshacer) onCambiar(revision.deshacer())
+                if (revision.puedeDeshacer) {
+                    seleccion = null
+                    onCambiar(revision.deshacer())
+                }
             }
             BotonPrincipal(
                 texto = "Usar el conteo",
                 habilitado = valido,
-                onClick = { if (choritosIndM != null && cholgasIndM != null) onUsar(choritosIndM, cholgasIndM) },
+                onClick = { if (choritosIndM != null && cholgasIndM != null) onUsar(choritosIndM, cholgasIndM, tallaMm) },
             )
         }
     }

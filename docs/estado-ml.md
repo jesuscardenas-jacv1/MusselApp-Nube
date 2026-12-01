@@ -73,7 +73,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
-| 10 | `DetectorLiteRt` | Ramón | **Integrado** con `model_v1` en `feature/ml-modelo` (LiteRT 1.4.2). Compila y 258 pruebas en verde; **falta correrlo en un dispositivo y medir el tiempo**. Teselado: decidir con Lucas |
+| 10 | `DetectorLiteRt` | Ramón | **Funciona en el A33** con `model_v1` (`feature/ml-modelo`, LiteRT 1.4.2): 0,7–0,8 s por conteo (1,2 s el primero). 264 pruebas en verde. Falta PR. Teselado: decidir con Lucas (densas cuentan de menos) |
 | 11 | Portal: tarjeta, histograma y recuadros | Jesús | Avanzado en `feature/ml-portal` (tarjeta, histograma y "Ver detecciones" funcionando con el emulador) |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
@@ -366,3 +366,33 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Pendiente: correr el modelo en un emulador o teléfono de pruebas (no se ha visto ninguna inferencia real),
   medir el tiempo (≤ 1,5 s) y decidir el teselado con Lucas. El release sigue con `CONTEO_ML = false` pero lleva el
   modelo dentro: si no entra a la demo, se puede sacar de assets para achicarlo.
+- **Prueba en el A33 (Samsung, gama media):** el conteo corre en **0,69–0,78 s** (el primero 1,24 s): cumple la meta
+  de 1,5 s sin teselado. Se probó la app de punta a punta con fotos de la galería (sin guardar muestras).
+- **Ajustes a la pantalla de revisión tras probarla** (Ramón no podía tocar una cholga: el toque solo servía a
+  18 dp del punto y en conchas grandes con zoom el punto quedaba lejos o fuera de la pantalla):
+  - Tocar dentro de una concha (parte central del recuadro, sin el 15 % de cada borde) la cambia; si hay recuadros
+    encimados gana el de centro más cercano. Tocar donde no hay ninguna agrega una de la especie elegida;
+    mantener presionado agrega siempre.
+  - Solo puntos; los recuadros se ven con el botón de la barra superior. La última concha tocada lleva recuadro blanco.
+  - "Talla media: choritos N mm · cholgas M mm" (promedio de `largoMm` de las vigentes) y **"Usar el conteo" llena
+    también la Talla media** del formulario con la de los choritos (el campo es el largo promedio de los choritos).
+  - Aviso fijo: "El modelo aún no distingue bien las cholgas: tócalas para marcarlas."
+  - 6 pruebas nuevas en `RevisionConteoTest`: **264 en verde**.
+- **Evaluación de model_v1 con las 89 fotos de Ramón** (en el Mac, mismo post-proceso y misma preparación de la foto
+  que la app; conteo real de la planilla):
+
+  | Bandeja | Fotos | Real | Modelo (mediana) | Error medio | Cholgas real / modelo |
+  |---|---|---|---|---|---|
+  | M100 | 15 | 29 | 29 | 1 % | 3 / 0 |
+  | M101 (test) | 7 | 26 | 26 | 0 % | 4 / 0 |
+  | M102 | 19 | 55 | 54 | 3 % | 4 / 4 |
+  | M103 | 26 | 66 | 48,5 | 27 % | 8 / 3 |
+  | M104 (test) | 10 | 68 | 54,5 | 19 % | 7 / 1 |
+  | M105 | 12 | 70 | 67,5 | 7,5 % | 7 / 3 |
+
+  Referencia encontrada en 89 de 89. Error medio total 11,9 %. En las espaciadas el conteo es casi exacto; en las
+  densas (M103, M104) faltan 12–18 conchas (parte están tapadas: al etiquetar se veían ~50–53 y ~62). **Para Lucas:**
+  probar el teselado con estas mismas fotos antes de decidirlo el mié 2.
+- Pendiente: validar la talla con regla (10 conchas de una bandeja con foto) antes de mostrarla en la demo; PR del
+  paso 10; "1 cholgas" debería decir "1 cholga". **Para Lucas:** la talla media por especie no tiene columna en Room;
+  `NubeSync` puede calcular `tallaChoritoMm` y `tallaCholgaMm` con el `largoMm` de las detecciones vigentes.

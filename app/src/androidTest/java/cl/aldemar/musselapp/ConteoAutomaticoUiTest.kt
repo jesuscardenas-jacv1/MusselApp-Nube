@@ -63,7 +63,7 @@ class ConteoAutomaticoUiTest {
                     tramoCm = tramoCm,
                     revision = revision,
                     onCambiar = { revision = it },
-                    onUsar = { ch, ko -> usado = ch to ko },
+                    onUsar = { ch, ko, _ -> usado = ch to ko },
                     onCerrar = {},
                 )
             }

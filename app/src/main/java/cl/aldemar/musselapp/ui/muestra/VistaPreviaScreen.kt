@@ -541,10 +541,12 @@ fun VistaPreviaScreen(
             tramoCm = borrador.tramoCm,
             revision = revisionActual,
             onCambiar = { revisionMl = it },
-            onUsar = { choritosIndM, cholgasIndM ->
+            onUsar = { choritosIndM, cholgasIndM, tallaMm ->
                 marcasUsadas = null
                 onConteoCambiado(choritosIndM)
                 onCholgasCambiadas(cholgasIndM)
+                // La talla media de los choritos sale del calibre; sin cuadrado de 40 mm queda la que se escribió
+                tallaMm?.let(onTallaCambiada)
                 onConteoMlUsado(revisionActual)
                 revisando = false
             },

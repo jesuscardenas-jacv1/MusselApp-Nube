@@ -29,6 +29,18 @@ data class DeteccionRevisada(
 
     /** Cuenta en el conteo: no está eliminada y no es la referencia de 40 mm. */
     val vigente: Boolean get() = !eliminada && especie != Especie.REFERENCIA
+
+    /**
+     * true si ([px], [py]) (0..1) cae en la parte central del recuadro (sin el 15 % de cada borde): en una bandeja
+     * densa los recuadros se pisan, y así un toque sobre una concha sin detectar no toma la del lado.
+     */
+    fun contiene(px: Float, py: Float): Boolean =
+        px in (x + ancho * MARGEN_TOQUE)..(x + ancho * (1 - MARGEN_TOQUE)) &&
+            py in (y + alto * MARGEN_TOQUE)..(y + alto * (1 - MARGEN_TOQUE))
+
+    private companion object {
+        const val MARGEN_TOQUE = 0.15f
+    }
 }
 
 /**
@@ -76,12 +88,11 @@ class RevisionConteo private constructor(
         }
 
     /**
-     * Toque en ([px], [py]) (0..1): la marca más cercana a menos de [radio] (medido en alto de la imagen) pasa de
-     * chorito a cholga, y de cholga a eliminada. Si el toque no cae sobre ninguna, no cambia nada.
-     * [proporcion] es ancho / alto de la imagen, para que el radio sea un círculo.
+     * Toque en ([px], [py]) (0..1) sobre la concha [cual] encuentra: pasa de chorito a cholga, y de cholga a
+     * eliminada. Si el toque no cae sobre ninguna, no cambia nada.
      */
     fun tocar(px: Float, py: Float, radio: Float, proporcion: Float = 1f): RevisionConteo {
-        val i = cercana(px, py, radio, proporcion) ?: return this
+        val i = cual(px, py, radio, proporcion) ?: return this
         val d = detecciones[i]
         val nuevas = when {
             d.especie == Especie.CHORITO -> detecciones.reemplazar(i, d.copy(especie = Especie.CHOLGA))
@@ -91,6 +102,28 @@ class RevisionConteo private constructor(
         }
         return con(nuevas)
     }
+
+    /** Toque del operario: si cae sobre una concha la cambia ([tocar]); si no, agrega una de [especie] ahí. */
+    fun tocarOAgregar(px: Float, py: Float, radio: Float, proporcion: Float, especie: Especie): RevisionConteo =
+        if (cual(px, py, radio, proporcion) != null) tocar(px, py, radio, proporcion) else agregar(px, py, especie)
+
+    /**
+     * Índice de la concha vigente que tocó el operario en ([px], [py]) (0..1), o null si no tocó ninguna.
+     * Cuenta tanto el recuadro como un círculo de [radio] (en alto de la imagen) alrededor del centro, para que una
+     * concha chica se pueda tocar. Si el toque cae sobre varias (conchas encimadas), gana la de centro más cercano.
+     * [proporcion] es ancho / alto de la imagen, para que el radio sea un círculo.
+     */
+    fun cual(px: Float, py: Float, radio: Float, proporcion: Float = 1f): Int? =
+        detecciones.indices
+            .filter { detecciones[it].vigente }
+            .map { it to hypot((detecciones[it].centroX - px) * proporcion, detecciones[it].centroY - py) }
+            .filter { (i, d) -> d <= radio || detecciones[i].contiene(px, py) }
+            .minByOrNull { (_, d) -> d }
+            ?.first
+
+    /** Largo medio en mm de las conchas vigentes de [especie] que se pudieron medir; null si ninguna. */
+    fun tallaMediaMm(especie: Especie): Double? =
+        vigentes.filter { it.especie == especie }.mapNotNull { it.largoMm }.takeIf { it.isNotEmpty() }?.average()
 
     /** Agrega un individuo de [especie] centrado en ([px], [py]), del tamaño típico de los detectados. */
     fun agregar(px: Float, py: Float, especie: Especie): RevisionConteo {
@@ -118,14 +151,6 @@ class RevisionConteo private constructor(
 
     private fun con(nuevas: List<DeteccionRevisada>) =
         RevisionConteo(nuevas, historial + listOf(detecciones), modeloVersion, mmPorPx, borrosa)
-
-    private fun cercana(px: Float, py: Float, radio: Float, proporcion: Float): Int? =
-        detecciones.indices
-            .filter { detecciones[it].vigente }
-            .map { it to hypot((detecciones[it].centroX - px) * proporcion, detecciones[it].centroY - py) }
-            .filter { (_, d) -> d <= radio }
-            .minByOrNull { (_, d) -> d }
-            ?.first
 
     companion object {
         /** Bajo esta confianza promedio se pide revisar con cuidado. */
