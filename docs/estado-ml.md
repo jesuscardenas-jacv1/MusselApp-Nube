@@ -4,7 +4,7 @@
 > Al terminar una sesión de trabajo, **agrega una entrada al final** (fecha, quién, qué hiciste, qué quedó pendiente)
 > y actualiza las tablas si cambió algo. El plan completo está en [`plan-fase-final.md`](plan-fase-final.md).
 
-**Última actualización:** 2026-11-29 (Ramón)
+**Última actualización:** 2026-11-30 (Lucas)
 
 ## Novedades (léelas antes de empezar)
 
@@ -25,6 +25,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Todos** | **Fotos de Ramón (29-nov):** 89 en `crudas/` como `M100–M105_RO` (6 bandejas, **todas con el cuadrado de 40 mm**, fondo blanco; M102–M105 densas). Pre-etiquetadas en `preetiquetas/tareas_RO.json`. Algunas conchas con **costillas radiales = cholga** (M101–M104): quedaron como chorito y hay que cambiarlas en Label Studio | **Ramón:** llenar la planilla (choritos y cholgas a mano por bandeja). Todos: al etiquetar, revisar especie concha por concha |
 | **Todos** | **Primeras fotos del dataset (28-nov):** 75 de Jesús en `crudas/` como `M001–M035_JC` (solo choritos, sin referencia). **Faltan cholgas** y fotos con el cuadrado de 40 mm. Jesús y Ramón son editores del Drive `MusselApp-ML` | Subir fotos nuevas a `dataset_v1/subidas_lucas/` y avisar. Prioridad: **bandejas de cholgas** con referencia |
 | **Ramón y Jesús** | PR #55 fusionado: `Calibre.kt`, `SalidaRfDetr.kt` y `ResultadoMlNube.kt` ya están en la rama base | `git merge origin/feature/ml-conteo` en tu rama |
 
@@ -46,7 +47,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | Paso | Qué | Quién | Estado |
 |---|---|---|---|
 | 0 | Respaldo de Firestore | Lucas | Script listo; falta que Lucas genere la clave y lo ejecute |
-| 1–2 | Fotos y etiquetado | Los 3 | Jesús: 75 fotos útiles (M001–M035_JC, 35 bandejas, **solo choritos**, sin referencia) en `crudas/`. Ramón (29-nov): 89 fotos M100–M105_RO **con el cuadrado de 40 mm** en `subidas_lucas/` (M101 y M103 con cholgas; M102–M105 densas). Faltan más cholgas. Lucas: pendiente |
+| 1–2 | Fotos y etiquetado | Los 3 | En `crudas/`: Jesús 75 (M001–M035_JC, solo choritos, sin referencia) y Ramón 89 (M100–M105_RO, **con referencia**, algunas cholgas). Todas pre-etiquetadas. Falta: corregir en Label Studio, planilla de Ramón y más cholgas. Lucas: pendiente |
 | 3 | Split sin fuga + notebook | Lucas | Listo y probado con datos sintéticos. Falta correrlo con fotos reales |
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
 | 4 | Detector simulado + `CONTEO_ML` | Ramón | **Hecho** en `feature/ml-app` (5 pruebas unitarias). Falta PR |
@@ -246,3 +247,30 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Conteo a mano por bandeja en `planilla_fotos`: pendiente (si no, se cuenta al etiquetar).
 - `feature/ml-app` al día con `feature/ml-conteo` (conflicto solo en esta bitácora; se dejaron ambas entradas).
   Pruebas: 235 unitarias en verde. PR de los pasos 4 y 5 aún sin abrir.
+
+### 2026-11-30 · Lucas
+- **Fotos de Ramón:** 89 (M100–M105_RO, subidas el 29-nov con el nombre del protocolo), muy buenas: fondo blanco, luz
+  pareja y **cuadrado de 40 mm en todas**. M100–M101 separadas (~30 conchas), M102–M105 amontonadas (~55–70). En
+  M101–M104 se ven algunas conchas con costillas radiales (cholga). Ramón no llenó la planilla. Copiadas a `crudas/`.
+- **Pre-etiquetado** (Colab, `AUTOR = "RO"`, `TESELAS = 3`, `--especie chorito`): `preetiquetas/tareas_RO.json`,
+  4727 recuadros (mediana 57 por foto). Conteos estables dentro de cada bandeja (M100: 28–32; M104: 65–73).
+- **Arreglo en `preetiquetar.py`** (MusselApp-ML c005b61): el cuadrado de Ramón es gris oscuro y recortado a mano;
+  el detector exigía luminancia ≤ 90 y relleno ≥ 0,90 y lo encontraba en 43 de 89. Ahora prueba umbrales 90/110/130
+  y relleno ≥ 0,85 (una concha llega a ~0,78): **83 de 89**, y 0 falsos en las 75 fotos de Jesús (que no tienen cuadrado).
+- **Label Studio local** (Lucas): instalado en un venv aparte (`label-studio` 1.23 necesita `sentry-sdk<3`, si no, no
+  arranca). Proyecto "Choritos JC" con las 75 fotos de Jesús y sus predicciones importadas (fotos servidas desde
+  `C:\MusselApp-fotos\fotos`). Proyecto "Choritos RO" con las 89 de Ramón (bajadas en 6 zips por bandeja, `preetiquetas/RO_M10x.zip`) también importado y revisado: recuadros y referencia calzan.
+- Pendiente: que Ramón llene la planilla; corregir etiquetas (las densas toman tiempo); cholgas siguen siendo pocas.
+- **Etiquetado (Label Studio, proyecto "Choritos RO"):** **M100 (15 fotos) y M101 (7) entregadas**, 22 de 89.
+  M100: 29 conchas (28 desde la foto 12), siempre **3 cholgas** + referencia. M101: 26 conchas, **4 cholgas**,
+  1 muy cubierta de fouling que Lucas confirmó como chorito (22 choritos) + referencia.
+  Errores típicos del pre-etiquetado que hubo que corregir: concha partida en dos recuadros (mitad y mitad),
+  recuadro que corta la punta de la concha, pedazos sueltos, un recuadro que tomaba 2 conchas y el cuadrado de 40 mm
+  marcado como "chorito". En Label Studio los recuadros se borran con **Backspace** (no con Supr).
+- **M102 (densa, 55 conchas, 4 cholgas):** fotos 1–16 entregadas (13–15: 54, una queda tapada). Total: **38 de 89**
+  fotos de Ramón. En las densas el pre-etiquetado falla mucho más: en cada foto hubo 3–7 conchas partidas en dos,
+  1–3 recuadros que tomaban 2 conchas, 0–3 conchas sin recuadro y 2 fotos sin cuadrado detectado.
+- M102 fotos 17–19 saltadas (primer plano, recuadros inservibles). **M103 fotos 1–17 entregadas** (~52 conchas visibles,
+  3–4 cholgas; varias conchas tapadas). Total Ramón: **55 de 89** entregadas.
+- Pendiente del etiquetado: M103 fotos 18–26, M104 (10), M105 (12) y las 75 de Jesús.
+
