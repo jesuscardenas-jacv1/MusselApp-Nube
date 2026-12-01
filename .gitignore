@@ -43,3 +43,6 @@ clave-admin*.json
 /respaldo-2*/
 scripts/respaldo-firestore/node_modules/
 scripts/datos-prueba-emulador/node_modules/
+
+# Modelo de conteo (~30 MB): no se sube al repo. Se baja del release de MusselApp-ML (ver docs/instrucciones-ml/ramon.md)
+app/src/main/assets/ml/*.tflite
