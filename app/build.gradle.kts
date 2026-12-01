@@ -48,6 +48,8 @@ android {
 
     buildTypes {
         debug {
+            // Conteo automático con ML (fase final): encendido solo en debug mientras se desarrolla
+            buildConfigField("boolean", "CONTEO_ML", "true")
             // Cobertura de las pruebas unitarias con JaCoCo (no cambia el APK). Reporte filtrado a la
             // lógica: ./gradlew reporteCobertura (ver la tarea al final de este archivo)
             enableUnitTestCoverage = true
@@ -56,6 +58,7 @@ android {
             enableAndroidTestCoverage = providers.gradleProperty("coberturaInstrumentada").isPresent
         }
         release {
+            buildConfigField("boolean", "CONTEO_ML", "false")
             if (hayFirma) signingConfig = signingConfigs.getByName("release")
             // R8: reduce el APK y ofusca el código (reglas propias en src/main/keepRules/rules.keep)
             optimization {
@@ -69,6 +72,11 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+    // El modelo se lee mapeado en memoria desde assets: no debe ir comprimido en el APK
+    androidResources {
+        noCompress += "tflite"
     }
 }
 
@@ -103,6 +111,8 @@ dependencies {
     implementation(libs.play.services.location)
     // Orientación EXIF de las fotos (reemplaza a android.media.ExifInterface, obsoleta)
     implementation(libs.androidx.exifinterface)
+    // Conteo automático con el modelo RF-DETR en el teléfono (paso 10)
+    implementation(libs.litert)
     // Play Services trae androidx.fragment 1.1.0 y el lint del release exige 1.3.0 o más para
     // registerForActivityResult (permiso de notificaciones en MainActivity)
     implementation(libs.androidx.fragment)

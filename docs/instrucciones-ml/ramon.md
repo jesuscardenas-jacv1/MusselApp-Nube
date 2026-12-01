@@ -2,10 +2,17 @@
 
 Fase final de MusselApp (conteo con ML). Antes, lee [`equipo.md`](equipo.md) y el estado actual en [`estado-ml.md`](../estado-ml.md). Reglas para tu asistente: [`CLAUDE.md`](../../CLAUDE.md).
 
-> **Ya hecho por Lucas (PR #55):** `SalidaRfDetr.kt` (lee la salida del modelo) y `Calibre.kt` (mm). Si el PR aún no
-> está fusionado cuando los necesites: `git merge origin/feature/ml-reglas`. No los modifiques; si algo no calza, avísale a Lucas.
+> **Ya hecho por Lucas (PR #55, ya fusionado):** `SalidaRfDetr.kt` (lee la salida del modelo) y `Calibre.kt` (mm).
+> Están en `feature/ml-conteo`: `git merge origin/feature/ml-conteo`. No los modifiques; si algo no calza, avísale a Lucas.
 
 > **Tu misión:** que la app pueda **recibir las detecciones de un modelo**, guardarlas en Room y mostrarlas en la pantalla de conteo para que el operario las corrija. Empiezas con un **detector simulado**, sin esperar al modelo real.
+
+> **Regla del caso ALDEMAR (no negociable):** el conteo con ML se presenta como **experimental**. Nunca decir ni
+> escribir que la app "cuenta automáticamente" de forma real o validada: el operario siempre revisa y corrige, y en la
+> demo se muestra el error contra conteos a mano. Datos solo ficticios o autorizados; nada interno de ALDEMAR en el
+> repo, videos o presentaciones.
+
+En la app: el título va como **"Conteo automático (experimental)"** y el operario siempre confirma antes de guardar.
 
 ## Si tienes pocos tokens: por dónde partir
 
@@ -101,6 +108,8 @@ Con `CONTEO_ML = false`, la app debe quedar **idéntica a la v1.3.2**. Extiende 
 > (`model_v0_sintetico.tflite`, `labels.txt`, `modelo.json` y una foto de prueba). No cuenta choritos reales: es solo para integrar.
 
 1. Copia los archivos a `app/src/main/assets/ml/`. Cuando Lucas entregue `model_v1`, solo se reemplazan.
+   *Hecho (1-dic), hoy con `model_v2`:* el `.tflite` está en `.gitignore`; se baja con
+   `gh release download model-v2 -R lucsaldivia-ux/MusselApp-ML -D app/src/main/assets/ml`.
 2. Agrega LiteRT al proyecto (`com.google.ai.edge.litert:litert`, última versión estable con al menos dos semanas).
 3. `DetectorLiteRt.kt` implementa `DetectorMuestra`:
    - **Entrada** `[1, 384, 384, 3]` **float32**: la foto en RGB redimensionada a 384×384, cada canal `/255` y luego
@@ -112,9 +121,17 @@ Con `CONTEO_ML = false`, la app debe quedar **idéntica a la v1.3.2**. Extiende 
    - **Endereza la foto según su EXIF antes de detectar** (`ExifInterface`, `TAG_ORIENTATION`): el modelo se entrena
      con fotos derechas, y si la foto llega girada las cajas no calzan con lo que ve el operario.
 4. En `AppContainer.kt`, `DetectorSimulado()` pasa a ser `DetectorLiteRt(context)`.
-5. Prueba con `foto_prueba_sintetica.jpg`: deben salir 28 detecciones. Meta de tiempo: **≤ 1,5 s** en gama media
-   (en un PC tarda ~5 s con 4 hilos; en el teléfono probar con 4 hilos y, si es lento, con el delegado de GPU).
+5. Prueba con `foto_prueba_sintetica.jpg`: deben salir 28 detecciones. Meta de tiempo: **≤ 1,5 s** en gama media.
+   Con `Interpreter.Options().setNumThreads(4)` y **XNNPACK activo** (viene activo por defecto en LiteRT: no lo
+   apagues), el INT8 tarda ~0,22 s en un PC; en el teléfono se espera menos de 1 s. Mide sin contar la primera
+   inferencia (calienta el intérprete). Si pasa de 1,5 s, prueba con el delegado de GPU.
+   *Corrección del 25-nov:* antes decía ~5 s; esa medición se hizo sin XNNPACK y no sirve.
 6. Tamaño: el `.tflite` INT8 pesa ~30 MB, así que el APK crece eso.
+7. **Muestras densas (importante, decidir con Lucas el mié 2):** la muestra real de ALDEMAR son ~200–300 choritos
+   juntos en una bandeja. El modelo ve la foto a 384 px y, así, no encuentra casi ninguno (probado: 0 de ~200). Partiendo
+   la foto en 3×3 trozos solapados + la foto completa encontró 150. En el teléfono eso son 10 inferencias (~0,2 s c/u
+   en PC): hay que medir si cabe en la meta o usar 2×2. La lógica de referencia está en `src/preetiquetar.py` de
+   MusselApp-ML (`teselas()` y `limpiar()`, que además descarta pedazos de conchas cortadas por el borde de un trozo).
 
 ## Lo que no te toca
 

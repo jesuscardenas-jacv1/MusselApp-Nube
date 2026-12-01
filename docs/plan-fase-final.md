@@ -143,15 +143,15 @@ detecciones: [ { e: "C", p: 0.93, x: 120, y: 340, w: 60, h: 28, mm: 55, o: "M" }
 | [ ] | 1 | Recolectar 150 fotos con la referencia de 40 mm (protocolo del documento de equipo) | Los 3 | 10 | Fotos en Drive + planilla completa |
 | [ ] | 2 | Etiquetado en Label Studio (COCO) + revisión cruzada | Los 3 (Jesús +20 fotos) | 12 | ≥ 500 instancias por especie |
 | [ ] | 3 | Split sin fuga (por bandeja) + notebook de entrenamiento con checkpoints (listos en `MusselApp-ML`; falta correrlo con fotos reales) | Lucas | 8 | El notebook corre de punta a punta |
-| [ ] | 4 | `DetectorMuestra` + `DetectorSimulado` + flag `CONTEO_ML` | Ramón | 5 | Pruebas unitarias del simulado |
-| [ ] | 5 | Room 7→8 + `DeteccionEntity` / `DeteccionDao` + prueba de migración | Ramón | 5 | La migración conserva las muestras |
-| [ ] | 6 | Revisión con especie sobre `ConteoSobreFoto` | Ramón | 8 | Cambiar especie, agregar y eliminar funcionan |
+| [x] | 4 | `DetectorMuestra` + `DetectorSimulado` + flag `CONTEO_ML` | Ramón | 5 | Pruebas unitarias del simulado |
+| [x] | 5 | Room 7→8 + `DeteccionEntity` / `DeteccionDao` + prueba de migración | Ramón | 5 | La migración conserva las muestras |
+| [x] | 6 | Revisión con especie sobre `ConteoSobreFoto` | Ramón | 8 | Cambiar especie, agregar y eliminar funcionan |
 | [x] | 7 | `Calibre.kt` (mm por píxel y largo por PCA) + validaciones de foto (rama `feature/ml-reglas`, 10 pruebas) | Lucas | 6 | Pruebas unitarias en verde |
 | [ ] | 8 | Reglas para `ml` / `detecciones` + pruebas (listas en `feature/ml-reglas`, 27 pruebas) + subida en `NubeSync` (espera Room v8 de Ramón) | Lucas | 5 | Pruebas de reglas en verde (emulador) |
 | [ ] | 9 | Entrenar, evaluar, exportar int8 → **go/no-go** (pipeline probado con datos sintéticos; modelo de prueba `model-v0-sintetico` publicado) | Lucas | 8 | Métricas del §8 |
 | [ ] | 10 | `DetectorLiteRt` con `model_v1` + medición de tiempos | Ramón | 6 | ≤ 1,5 s en gama media |
-| [ ] | 11 | Portal: tarjeta de conteo, histograma y recuadros | Jesús | 8 | Se ve en el emulador |
-| [ ] | 12 | Prueba de punta a punta + PR a `main` + publicar reglas + `v2.0.0` | Los 3 | 4 | Checklist de merge completo |
+| [x] | 11 | Portal: tarjeta de conteo, histograma y recuadros | Jesús | 8 | Se ve en el emulador |
+| [ ] | 12 | Prueba de punta a punta + PR a `main` + publicar reglas + `v2.0.0` (lista en [`prueba-final-ml.md`](prueba-final-ml.md)) | Los 3 | 4 | Checklist de merge completo |
 
 ## 9. Go/no-go, pruebas, demo y plan B
 
@@ -165,6 +165,14 @@ detecciones: [ { e: "C", p: 0.93, x: 120, y: 340, w: 60, h: 28, mm: 55, o: "M" }
 | Error medio absoluto del conteo | ≤ 10 % del total |
 | Error del calibre contra pie de metro | ≤ 3 mm |
 | Inferencia en gama media | ≤ 1,5 s |
+
+**Hallazgo (25-nov):** en las fotos reales del caso, la muestra completa (~200+ choritos juntos) necesita **teselado**:
+sin él el modelo no detecta casi nada (0), con 3×3 + foto completa detecta 150. Afecta el tiempo en el teléfono (meta
+≤ 1,5 s): se decide en el go/no-go entre 1×1, 2×2 y 3×3 según precisión y tiempo.
+
+**Prueba externa:** además del conjunto de prueba, el modelo se mide en las 14 fotos reales de muestras de ALDEMAR
+(carpeta del caso, 150–200 choritos encimados sobre mesa metálica). Es el caso más difícil y el más honesto para la demo:
+se muestra su error contra el conteo a mano (regla del caso: el conteo con ML es **experimental**).
 
 **Pruebas:**
 - unitarias: calibre, agregados y mapeo de la salida del modelo;
@@ -192,7 +200,7 @@ Si algo falla en vivo: apagar el flag y mostrar el conteo manual.
 - [x] Choritos y cholgas reales: los reúne el equipo.
 - [ ] ¿Distinguir también el choro zapato?
 - [ ] Teléfonos de prueba.
-- [ ] Condiciones reales de captura.
+- [ ] Condiciones reales de captura. **Avance (25-nov):** en Aldemar se acordó bandeja blanco hueso y muestreo por kilo; el profesor propuso un montaje (cámara a 90°, luz difusa a ambos lados, fondo blanco mate, conchas separadas), aún sin confirmar. El protocolo de fotos de `equipo.md` ya lo imita. Contar por kilo sería un campo nuevo: queda para después de esta fase.
 - [ ] Bajar las fotos a ~200 KB y purgar las antiguas validadas.
 - [ ] ¿Supervisor de la app con cuenta propia y Custom Claims en esta fase?
 - [ ] Horas por semana de cada integrante.

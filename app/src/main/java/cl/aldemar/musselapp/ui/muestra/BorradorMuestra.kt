@@ -3,6 +3,7 @@ package cl.aldemar.musselapp.ui.muestra
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.aldemar.musselapp.MusselApplication
+import cl.aldemar.musselapp.data.ml.RevisionConteo
 import cl.aldemar.musselapp.data.model.EstadoMuestra
 import cl.aldemar.musselapp.data.model.Muestra
 import cl.aldemar.musselapp.data.model.Posicion
@@ -32,6 +33,8 @@ data class BorradorMuestra(
     // Largo del tramo de cuerda muestreado, en cm
     val tramoCm: Int? = null,
     val observacion: String = "",
+    // Conteo automático revisado (solo con CONTEO_ML): se guarda con la muestra si el operario lo usó
+    val conteoMl: RevisionConteo? = null,
 )
 
 /** Posición del teléfono para la muestra en curso: se busca al llegar a la Vista previa. */
@@ -108,7 +111,8 @@ class BorradorMuestraViewModel(
     // Al repetir o eliminar la foto, la anterior se borra para que no quede un archivo sin muestra
     private fun cambiarFoto(ruta: String?) {
         val anterior = _borrador.value.fotoRuta
-        _borrador.update { it.copy(fotoRuta = ruta) }
+        // El conteo automático era de la foto anterior: ya no sirve
+        _borrador.update { if (ruta == it.fotoRuta) it else it.copy(fotoRuta = ruta, conteoMl = null) }
         if (anterior != null && anterior != ruta) borrarFoto(anterior)
     }
 
@@ -133,6 +137,14 @@ class BorradorMuestraViewModel(
     /** null significa que el operario borró el valor; 0 es que contó y no había cholgas. */
     fun actualizarCholgas(cholgasIndM: Int?) {
         _borrador.update { it.copy(cholgasIndM = cholgasIndM) }
+    }
+
+    /**
+     * El operario usó el conteo automático: guarda la revisión y llena choritos y cholgas por metro.
+     * null lo descarta (por ejemplo, si después escribió el conteo a mano).
+     */
+    fun usarConteoMl(revision: RevisionConteo?) {
+        _borrador.update { it.copy(conteoMl = revision) }
     }
 
     /** null significa que el operario borró el valor. */
@@ -182,7 +194,10 @@ class BorradorMuestraViewModel(
             try {
                 // La muestra se guarda con o sin posición: se espera un poco a la lectura en curso, no más
                 withTimeoutOrNull(ESPERA_UBICACION_MS) { busquedaUbicacion?.join() }
-                val id = repository.agregarMuestra(nueva.copy(posicion = _ubicacion.value.posicion))
+                val conPosicion = nueva.copy(posicion = _ubicacion.value.posicion)
+                // Sin conteo automático se guarda igual que siempre
+                val id = actual.conteoMl?.let { repository.agregarMuestra(conPosicion, it) }
+                    ?: repository.agregarMuestra(conPosicion)
                 limpiar()
                 alGuardar(nueva.copy(id = id).codigo)
             } catch (e: Exception) {

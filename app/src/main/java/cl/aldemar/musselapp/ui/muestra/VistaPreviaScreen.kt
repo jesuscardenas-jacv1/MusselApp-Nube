@@ -5,6 +5,14 @@ import cl.aldemar.musselapp.ui.theme.AlertaTexto
 import cl.aldemar.musselapp.util.Distancia
 import kotlin.math.roundToInt
 import android.graphics.Bitmap
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.ImageBitmap
+import cl.aldemar.musselapp.data.ml.AnalisisFoto
+import cl.aldemar.musselapp.data.ml.DetectorMuestra
+import cl.aldemar.musselapp.data.ml.RevisionConteo
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import android.widget.Toast
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.contentDescription
@@ -145,6 +153,9 @@ fun VistaPreviaScreen(
     ubicacion: EstadoUbicacion = EstadoUbicacion(),
     // Trenes y líneas del centro de la muestra, leídos de la base
     catalogo: CatalogoCultivo = CatalogoCultivo.porDefecto,
+    // Conteo automático (paso 6): null con CONTEO_ML apagado, y entonces la pantalla queda como en la v1.3.2
+    detector: DetectorMuestra? = null,
+    onConteoMlUsado: (RevisionConteo?) -> Unit = {},
     onConfirmar: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -167,6 +178,59 @@ fun VistaPreviaScreen(
     val rutaFoto = borrador.fotoRuta
     // Marcas del conteo sobre la foto: se conservan al cerrar el conteo y se borran si cambia la foto
     var marcas by remember(rutaFoto) { mutableStateOf(ConteoMarcas()) }
+    // Marcas con las que se calculó el conteo; null si se escribió a mano
+    var marcasUsadas by remember(rutaFoto) { mutableStateOf<Int?>(null) }
+    // Conteo automático: la revisión en curso (se conserva al cerrar) y la foto con que se hizo
+    var revisionMl by remember(rutaFoto) { mutableStateOf(borrador.conteoMl) }
+    var imagenMl by remember(rutaFoto) { mutableStateOf<ImageBitmap?>(null) }
+    var analizando by remember(rutaFoto) { mutableStateOf(false) }
+    var revisando by remember { mutableStateOf(false) }
+    val alcance = rememberCoroutineScope()
+    // Si el operario escribe el conteo a mano, el conteo automático ya no es el que se guarda
+    val descartarConteoMl = { if (borrador.conteoMl != null) onConteoMlUsado(null) }
+    val cambiarConteo: (Int?) -> Unit = {
+        marcasUsadas = null
+        descartarConteoMl()
+        onConteoCambiado(it)
+    }
+    val cambiarCholgas: (Int?) -> Unit = {
+        descartarConteoMl()
+        onCholgasCambiadas(it)
+    }
+    // El conteo por marcas depende del tramo: si el tramo cambia después, se recalcula
+    val cambiarTramo: (Int?) -> Unit = { tramo ->
+        marcasUsadas?.let { onConteoCambiado(ConteoMarcas.indPorMetro(it, tramo)) }
+        borrador.conteoMl?.let {
+            onConteoCambiado(it.choritosPorMetro(tramo))
+            onCholgasCambiadas(it.cholgasPorMetro(tramo))
+        }
+        onTramoCambiado(tramo)
+    }
+    // Abre la revisión; la primera vez corre el detector (fuera del hilo de la pantalla)
+    val abrirConteoMl: () -> Unit = abrir@{
+        val ruta = rutaFoto ?: return@abrir
+        val det = detector ?: return@abrir
+        if (analizando) return@abrir
+        analizando = true
+        alcance.launch {
+            try {
+                val foto = withContext(Dispatchers.IO) { Fotos.decodificar(ruta, ladoMaxPx = 2048) }
+                if (foto == null) {
+                    Toast.makeText(context, "No se pudo abrir la fotografía", Toast.LENGTH_SHORT).show()
+                } else {
+                    imagenMl = foto.asImageBitmap()
+                    if (revisionMl == null) revisionMl = AnalisisFoto.contar(foto, det)
+                    revisando = true
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Toast.makeText(context, "No se pudo hacer el conteo automático", Toast.LENGTH_SHORT).show()
+            } finally {
+                analizando = false
+            }
+        }
+    }
     // Se puede guardar con parámetros, foto, conteo y talla válidos (reglas en validarBorrador)
     val faltante = validarBorrador(borrador)
     val listo = faltante == null && !guardando
@@ -249,7 +313,7 @@ fun VistaPreviaScreen(
                     valor = borrador.conteoIndM,
                     unidad = "uds / m",
                     error = errorMedicion(borrador.conteoIndM, CONTEO_MAXIMO_IND_M),
-                    onCambiar = onConteoCambiado,
+                    onCambiar = cambiarConteo,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 TarjetaMetrica(
@@ -266,7 +330,7 @@ fun VistaPreviaScreen(
                     valor = borrador.cholgasIndM,
                     unidad = "uds / m",
                     error = errorMedicion(borrador.cholgasIndM, CONTEO_MAXIMO_IND_M, minimo = 0),
-                    onCambiar = onCholgasCambiadas,
+                    onCambiar = cambiarCholgas,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
@@ -281,7 +345,7 @@ fun VistaPreviaScreen(
                 valor = borrador.tramoCm,
                 maximo = TRAMO_MAXIMO_CM,
                 error = errorMedicion(borrador.tramoCm, TRAMO_MAXIMO_CM),
-                onCambiar = onTramoCambiado,
+                onCambiar = cambiarTramo,
                 modifier = Modifier.fillMaxWidth()
             )
             // Conteo asistido: marcar cada individuo sobre la foto y pasar el total a ind/m con el tramo
@@ -291,6 +355,21 @@ fun VistaPreviaScreen(
                     icono = Icons.Filled.TouchApp,
                     onClick = { contando = true }
                 )
+            }
+            // Conteo automático (experimental): solo con CONTEO_ML; el operario siempre lo revisa antes de usarlo
+            if (rutaFoto != null && detector != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PildoraAccion(
+                        texto = when {
+                            analizando -> "Contando…"
+                            revisionMl != null -> "Revisar conteo automático (${revisionMl?.total})"
+                            else -> "Contar automáticamente (experimental)"
+                        },
+                        icono = Icons.Filled.AutoAwesome,
+                        onClick = abrirConteoMl
+                    )
+                    if (analizando) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                }
             }
 
             // Ubicación: lectura o edición en la misma pantalla
@@ -443,12 +522,35 @@ fun VistaPreviaScreen(
             conteo = marcas,
             onCambiar = { marcas = it },
             // Mismo tramo que el campo de la Vista previa: escribirlo en el conteo también lo completa ahí
-            onTramoCambiado = onTramoCambiado,
+            onTramoCambiado = cambiarTramo,
             onUsar = { indPorMetro ->
+                marcasUsadas = marcas.total
+                descartarConteoMl()
                 onConteoCambiado(indPorMetro)
                 contando = false
             },
             onCerrar = { contando = false },
+        )
+    }
+
+    val imagenRevision = imagenMl
+    val revisionActual = revisionMl
+    if (revisando && imagenRevision != null && revisionActual != null) {
+        ConteoAutomaticoSobreFoto(
+            imagen = imagenRevision,
+            tramoCm = borrador.tramoCm,
+            revision = revisionActual,
+            onCambiar = { revisionMl = it },
+            onUsar = { choritosIndM, cholgasIndM, tallaMm ->
+                marcasUsadas = null
+                onConteoCambiado(choritosIndM)
+                onCholgasCambiadas(cholgasIndM)
+                // La talla media de los choritos sale del calibre; sin cuadrado de 40 mm queda la que se escribió
+                tallaMm?.let(onTallaCambiada)
+                onConteoMlUsado(revisionActual)
+                revisando = false
+            },
+            onCerrar = { revisando = false },
         )
     }
 
