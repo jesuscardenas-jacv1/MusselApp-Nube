@@ -158,4 +158,65 @@ class RevisionConteoTest {
         assertEquals(DetectorSimulado.CHOLGAS, r.cholgas)
         assertNotNull(r.referencia)
     }
+
+    @Test
+    fun tocarDentroDelRecuadro_lejosDelCentro_tambienCambiaLaEspecie() {
+        // Chorito grande (0,2 × 0,2) centrado en 0,5; el toque cae dentro del recuadro, fuera del radio del centro
+        val r = RevisionConteo.desde(ResultadoDeteccion(listOf(det(Especie.CHORITO, 0.5f, 0.5f, lado = 0.2f)), "prueba", 0))
+            .tocar(0.56f, 0.44f, radio = 0.02f)
+        assertEquals(1, r.cholgas)
+    }
+
+    @Test
+    fun tocarElBordeDelRecuadro_noLoToma() {
+        val r = RevisionConteo.desde(ResultadoDeteccion(listOf(det(Especie.CHORITO, 0.5f, 0.5f, lado = 0.2f)), "prueba", 0))
+        assertNull(r.cual(0.405f, 0.5f, radio = 0.02f))
+    }
+
+    @Test
+    fun recuadrosEncimados_ganaElDeCentroMasCercano() {
+        val r = RevisionConteo.desde(
+            ResultadoDeteccion(
+                listOf(det(Especie.CHORITO, 0.4f, 0.5f, lado = 0.3f), det(Especie.CHORITO, 0.6f, 0.5f, lado = 0.3f)),
+                "prueba", 0,
+            ),
+        )
+        assertEquals(1, r.cual(0.53f, 0.5f, radio = 0.01f))
+    }
+
+    @Test
+    fun tocarOAgregar_sobreUnaConchaLaCambia_yEnUnHuecoAgrega() {
+        val r = revision()
+        val cambiada = r.tocarOAgregar(0.3f, 0.3f, 0.05f, 1f, Especie.CHORITO)
+        assertEquals(1, cambiada.choritos)
+        assertEquals(2, cambiada.cholgas)
+        val agregada = r.tocarOAgregar(0.85f, 0.85f, 0.05f, 1f, Especie.CHORITO)
+        assertEquals(3, agregada.choritos)
+        assertEquals(OrigenDeteccion.OPERARIO, agregada.detecciones.last().origen)
+    }
+
+    @Test
+    fun tallaMedia_porEspecie_soloDeLasVigentesMedidas() {
+        val r = RevisionConteo.desde(
+            ResultadoDeteccion(
+                listOf(
+                    det(Especie.CHORITO, 0.2f, 0.2f), det(Especie.CHORITO, 0.5f, 0.2f),
+                    det(Especie.CHORITO, 0.8f, 0.2f), det(Especie.CHOLGA, 0.5f, 0.7f),
+                ),
+                "prueba", 0,
+            ),
+            largosMm = listOf(50.0, 60.0, null, 70.0),
+        )
+        assertEquals(55.0, r.tallaMediaMm(Especie.CHORITO)!!, 1e-9)
+        assertEquals(70.0, r.tallaMediaMm(Especie.CHOLGA)!!, 1e-9)
+        // Al pasar el de 60 mm a cholga cambian los dos promedios
+        val corregida = r.tocar(0.5f, 0.2f, 0.05f)
+        assertEquals(50.0, corregida.tallaMediaMm(Especie.CHORITO)!!, 1e-9)
+        assertEquals(65.0, corregida.tallaMediaMm(Especie.CHOLGA)!!, 1e-9)
+    }
+
+    @Test
+    fun sinCalibre_noHayTalla() {
+        assertNull(revision().tallaMediaMm(Especie.CHORITO))
+    }
 }

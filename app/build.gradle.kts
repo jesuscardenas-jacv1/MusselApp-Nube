@@ -74,6 +74,10 @@ android {
         compose = true
         buildConfig = true
     }
+    // El modelo se lee mapeado en memoria desde assets: no debe ir comprimido en el APK
+    androidResources {
+        noCompress += "tflite"
+    }
 }
 
 // Esquema de la base de datos exportado como JSON (evidencia y base para migraciones)
@@ -107,6 +111,8 @@ dependencies {
     implementation(libs.play.services.location)
     // Orientación EXIF de las fotos (reemplaza a android.media.ExifInterface, obsoleta)
     implementation(libs.androidx.exifinterface)
+    // Conteo automático con el modelo RF-DETR en el teléfono (paso 10)
+    implementation(libs.litert)
     // Play Services trae androidx.fragment 1.1.0 y el lint del release exige 1.3.0 o más para
     // registerForActivityResult (permiso de notificaciones en MainActivity)
     implementation(libs.androidx.fragment)

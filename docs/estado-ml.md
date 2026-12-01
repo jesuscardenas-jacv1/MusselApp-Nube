@@ -40,6 +40,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Todos** | **El modelo no va en git (1-dic):** `app/src/main/assets/ml/*.tflite` está en `.gitignore` (30 MB). Para compilar con el conteo real hay que bajarlo: `gh release download model-v2 -R lucsaldivia-ux/MusselApp-ML -D app/src/main/assets/ml`. Sin el archivo la app compila igual y la Vista previa no muestra el botón de conteo automático | Bajarlo antes de armar el APK de demo. Lucas: para un modelo nuevo, cambia `archivo` y `version` en `modelo.json` (la app lee el nombre del modelo desde ahí) |
 | **Jesús** | **Guion de la demo listo:** [`guion-demo-ml.md`](guion-demo-ml.md) (5 min, quién hace qué, plan B y preguntas probables) y lámina de métricas de model_v2 (te la pasa Lucas) | Ajustarlo a la presentación de mañana miércoles 2 |
 | **Ramón** | **PR #62 (Lucas): la subida de `ml` y `detecciones` ya está hecha**, depende de tu #59. Fusiona primero el #59 | Al guardar el conteo, llena en la muestra `ml_total`, `ml_choritos`, `ml_cholgas`, `ml_modelo_version`, `ml_mm_por_px`, `ml_editado` y guarda las detecciones con `deteccionDao().reemplazar(id, …)`. Con eso se sube sola |
 | **Ramón** | **Usar model_v2** ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2)): igual a v1 pero mejor en todo (conteo 6,0 %, chorito 88 %, cholga 15 %). **model_v1 (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
@@ -70,11 +71,11 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
 | 4 | Detector simulado + `CONTEO_ML` | Ramón | **Hecho** en `feature/ml-app` (5 pruebas unitarias). PR #59 en revisión |
 | 5 | Room 7 → 8 | Ramón | **Hecho** en `feature/ml-app`. Pruebas instrumentadas compilan; las corre el CI. PR #59 en revisión |
-| 6 | Pantalla de revisión | Ramón | **Hecho** en `feature/ml-revision` (20 pruebas unitarias nuevas: 255 en verde). Prueba de interfaz compilada, sin correr (sin emulador). Falta PR (después del #59) |
+| 6 | Pantalla de revisión | Ramón | **Hecho**, PR #60 en revisión (20 pruebas unitarias nuevas). Prueba de interfaz compilada, sin correr (sin emulador) |
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55) y subida en `NubeSync` (PR #62, espera el #59) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
-| 10 | `DetectorLiteRt` | Ramón | Se puede adelantar con `model-v0-sintetico` |
+| 10 | `DetectorLiteRt` | Ramón | **Funciona en el A33** (`feature/ml-modelo`, LiteRT 1.4.2, ahora con `model_v2`): 0,7–0,8 s por conteo (1,2 s el primero). 265 pruebas en verde. PR en borrador (espera el #60). Teselado: decidir con Lucas (densas cuentan de menos) |
 | 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Probado en el emulador. Falta el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
@@ -398,3 +399,65 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
     verde. `ConteoAutomaticoUiTest` (5) compila, pero no se corrió: no hay emulador y no se usan teléfonos personales.
 - Pendiente: probar la pantalla en un emulador o teléfono de pruebas; PR de `feature/ml-revision` cuando se acepte el
   #59; paso 10 (`DetectorLiteRt`).
+
+### 2026-12-01 · Ramón (tarde)
+
+- PR #59 fusionado. Abierto el **PR #60** (paso 6, `feature/ml-revision` → `feature/ml-conteo`), con lo último de la base
+  fusionado y 255 pruebas en verde.
+- **Paso 10 en `feature/ml-modelo`** (sale de `feature/ml-revision`):
+  - `DetectorLiteRt.kt`: carga el `.tflite` mapeado desde `assets/ml/` (lee `archivo`, `version` y `umbral_confianza`
+    de `modelo.json` y las etiquetas de `labels.txt`), entrada 384×384 float32 normalizada como ImageNet, 4 hilos y
+    XNNPACK por defecto. Salidas por posición (0 = puntajes, 1 = cajas) → `SalidaRfDetr.decodificar`. Anota en Logcat
+    (`DetectorLiteRt`) cuántas detecciones y cuántos ms tardó cada conteo. La foto ya llega derecha:
+    `Fotos.decodificar` la gira según el EXIF.
+  - `AppContainer.detector` es `DetectorLiteRt` si el modelo está en assets, y si no, `null` (no se ofrece el conteo).
+  - **LiteRT 1.4.2**, no 2.x: las 2.1.6–2.2.0 chocan con AGP 9 (dos librerías con el mismo namespace) y la 2.3.2 está
+    compilada con Kotlin 2.4 (el proyecto usa 2.2). La 1.4.2 tiene la misma API `Interpreter`.
+  - `noCompress "tflite"` en `build.gradle.kts`. El APK debug pasa de 30 a 80 MB (30 del modelo + ~20 de las
+    librerías nativas de 4 arquitecturas); el release, 55 MB.
+  - 3 pruebas nuevas (`DetectorLiteRtTest`: normalización, etiquetas → especie, salida de 4 columnas): **258 en verde**.
+- Pendiente: correr el modelo en un emulador o teléfono de pruebas (no se ha visto ninguna inferencia real),
+  medir el tiempo (≤ 1,5 s) y decidir el teselado con Lucas. El release sigue con `CONTEO_ML = false` pero lleva el
+  modelo dentro: si no entra a la demo, se puede sacar de assets para achicarlo.
+- **Prueba en el A33 (Samsung, gama media):** el conteo corre en **0,69–0,78 s** (el primero 1,24 s): cumple la meta
+  de 1,5 s sin teselado. Se probó la app de punta a punta con fotos de la galería (sin guardar muestras).
+- **Ajustes a la pantalla de revisión tras probarla** (Ramón no podía tocar una cholga: el toque solo servía a
+  18 dp del punto y en conchas grandes con zoom el punto quedaba lejos o fuera de la pantalla):
+  - Tocar dentro de una concha (parte central del recuadro, sin el 15 % de cada borde) la cambia; si hay recuadros
+    encimados gana el de centro más cercano. Tocar donde no hay ninguna agrega una de la especie elegida;
+    mantener presionado agrega siempre.
+  - Solo puntos; los recuadros se ven con el botón de la barra superior. La última concha tocada lleva recuadro blanco.
+  - "Talla media: choritos N mm · cholgas M mm" (promedio de `largoMm` de las vigentes) y **"Usar el conteo" llena
+    también la Talla media** del formulario con la de los choritos (el campo es el largo promedio de los choritos).
+  - Aviso fijo: "El modelo aún no distingue bien las cholgas: tócalas para marcarlas."
+  - 6 pruebas nuevas en `RevisionConteoTest`: **264 en verde**.
+- **Evaluación de model_v1 con las 89 fotos de Ramón** (en el Mac, mismo post-proceso y misma preparación de la foto
+  que la app; conteo real de la planilla):
+
+  | Bandeja | Fotos | Real | Modelo (mediana) | Error medio | Cholgas real / modelo |
+  |---|---|---|---|---|---|
+  | M100 | 15 | 29 | 29 | 1 % | 3 / 0 |
+  | M101 (test) | 7 | 26 | 26 | 0 % | 4 / 0 |
+  | M102 | 19 | 55 | 54 | 3 % | 4 / 4 |
+  | M103 | 26 | 66 | 48,5 | 27 % | 8 / 3 |
+  | M104 (test) | 10 | 68 | 54,5 | 19 % | 7 / 1 |
+  | M105 | 12 | 70 | 67,5 | 7,5 % | 7 / 3 |
+
+  Referencia encontrada en 89 de 89. Error medio total 11,9 %. En las espaciadas el conteo es casi exacto; en las
+  densas (M103, M104) faltan 12–18 conchas (parte están tapadas: al etiquetar se veían ~50–53 y ~62). **Para Lucas:**
+  probar el teselado con estas mismas fotos antes de decidirlo el mié 2.
+- Pendiente: validar la talla con regla (10 conchas de una bandeja con foto) antes de mostrarla en la demo; PR del
+  paso 10 (abierto como borrador). Corregido: el resumen ya dice "1 cholga" / "1 chorito". **Para Lucas:** la talla media por especie no tiene columna en Room;
+  `NubeSync` puede calcular `tallaChoritoMm` y `tallaCholgaMm` con el `largoMm` de las detecciones vigentes.
+- **Cambio a model_v2** (lo pidió Lucas): solo se reemplazó el `.tflite` en assets (`modelo.json` y `labels.txt` del
+  release) y el nombre por defecto en `DetectorLiteRt`. Con las 89 fotos de Ramón: error medio 11,0 % (v1: 11,9 %);
+  M103 51 de 66 (v1: 48,5), M104 55 de 68, M105 66 de 70; cholgas casi igual que v1. Sin probar aún en el A33.
+- **APK integrado en el A33 (1-dic, 14:43):** rama local (sin subir) con `feature/ml-modelo` (#63, incluye #60) +
+  `feature/ml-sync` (#62) y `model_v2.tflite`; 267 pruebas en verde. Falta que Ramón haga el recorrido del guion
+  (foto → corregir → guardar → portal) antes de fusionar #60, #62 y #63 en ese orden.
+- **Para conversar en el grupo:** al mover la cinta del tramo cambian los campos de choritos y cholgas. Es correcto
+  (son ind/m = conteo de la foto ÷ tramo, igual que el conteo asistido de v1.3.2), pero confunde porque el formulario no
+  muestra el total contado. Idea: texto bajo el campo, p. ej. "52 choritos en 55 cm → 95 ind/m". No implementado.
+  Opciones: (1) dejarlo y mostrar la cuenta bajo el campo; (2) no recalcular y avisar que el conteo quedó con otro
+  tramo; (3) pedir el tramo antes de contar y bloquearlo después. **Ramón prefiere la 3**; se decide con el grupo. El
+  recálculo viene de `b1e1126` (conteo asistido, #58) y `2c1ac44` (conteo automático, #60). No implementado.

@@ -108,6 +108,8 @@ Con `CONTEO_ML = false`, la app debe quedar **idéntica a la v1.3.2**. Extiende 
 > (`model_v0_sintetico.tflite`, `labels.txt`, `modelo.json` y una foto de prueba). No cuenta choritos reales: es solo para integrar.
 
 1. Copia los archivos a `app/src/main/assets/ml/`. Cuando Lucas entregue `model_v1`, solo se reemplazan.
+   *Hecho (1-dic), hoy con `model_v2`:* el `.tflite` está en `.gitignore`; se baja con
+   `gh release download model-v2 -R lucsaldivia-ux/MusselApp-ML -D app/src/main/assets/ml`.
 2. Agrega LiteRT al proyecto (`com.google.ai.edge.litert:litert`, última versión estable con al menos dos semanas).
 3. `DetectorLiteRt.kt` implementa `DetectorMuestra`:
    - **Entrada** `[1, 384, 384, 3]` **float32**: la foto en RGB redimensionada a 384×384, cada canal `/255` y luego
