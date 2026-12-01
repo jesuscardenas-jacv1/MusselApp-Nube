@@ -4,7 +4,21 @@
 > Al terminar una sesión de trabajo, **agrega una entrada al final** (fecha, quién, qué hiciste, qué quedó pendiente)
 > y actualiza las tablas si cambió algo. El plan completo está en [`plan-fase-final.md`](plan-fase-final.md).
 
-**Última actualización:** 2026-12-01 (Ramón)
+**Última actualización:** 2026-12-01 (Lucas y Ramón)
+
+## Plan hasta el jueves 3 (leer primero)
+
+**Regla:** cada uno en su rama, `git merge origin/feature/ml-conteo` al empezar cada sesión, PR hacia
+`feature/ml-conteo` apenas algo funcione (no esperar a tenerlo perfecto). Aviso corto por WhatsApp al abrir o fusionar un PR.
+
+| Quién | Hoy martes 1 | Miércoles 2 | Jueves 3 (antes de presentar) |
+|---|---|---|---|
+| **Ramón** (camino crítico) | Fusionar el PR #59 (CI en verde). Cambiar el detector simulado por el TFLite real con `model_v1` ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1)) | Pantalla de revisión: corregir especie, agregar y quitar. Medir tiempo en el teléfono (≤ 1,5 s). PR | APK de demo instalado en el teléfono de prueba |
+| **Jesús** | Abrir el PR de `feature/ml-portal` → `feature/ml-conteo` y probarlo con `npm run cargar` en el emulador | Presentación y guion de demo (5 min): título "Conteo automático (experimental)", métricas de `model_v1` | Ensayo de la demo con los tres |
+| **Lucas** | `model_v2` (cholgas) y revisar el PR #59 | NubeSync sube `ml` y `detecciones` (con Room v8 del #59) y pruebas de reglas | Lista `prueba-final-ml.md` (bloques A–E); respaldo de Firestore antes de publicar |
+
+**Plan B si el TFLite no entra a tiempo en la app:** `CONTEO_ML = false` (la app queda como la v1.3.2) y el conteo con ML
+se muestra aparte con las fotos de prueba y sus métricas. **Miércoles 2 en la noche: los tres deciden go/no-go.**
 
 ## Novedades (léelas antes de empezar)
 
@@ -26,6 +40,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Ramón** | **model_v1 listo (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
 | **Todos** | **Fotos de Ramón (29-nov):** 89 en `crudas/` como `M100–M105_RO` (6 bandejas, **todas con el cuadrado de 40 mm**, fondo blanco; M102–M105 densas). Pre-etiquetadas en `preetiquetas/tareas_RO.json`. Algunas conchas con **costillas radiales = cholga** (M101–M104): quedaron como chorito y hay que cambiarlas en Label Studio | **Ramón:** llenar la planilla (choritos y cholgas a mano por bandeja). Todos: al etiquetar, revisar especie concha por concha |
 | **Todos** | **Primeras fotos del dataset (28-nov):** 75 de Jesús en `crudas/` como `M001–M035_JC` (solo choritos, sin referencia). **Faltan cholgas** y fotos con el cuadrado de 40 mm. Jesús y Ramón son editores del Drive `MusselApp-ML` | Subir fotos nuevas a `dataset_v1/subidas_lucas/` y avisar. Prioridad: **bandejas de cholgas** con referencia |
 | **Ramón y Jesús** | PR #55 fusionado: `Calibre.kt`, `SalidaRfDetr.kt` y `ResultadoMlNube.kt` ya están en la rama base | `git merge origin/feature/ml-conteo` en tu rama |
@@ -271,9 +286,38 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **M102 (densa, 55 conchas, 4 cholgas):** fotos 1–16 entregadas (13–15: 54, una queda tapada). Total: **38 de 89**
   fotos de Ramón. En las densas el pre-etiquetado falla mucho más: en cada foto hubo 3–7 conchas partidas en dos,
   1–3 recuadros que tomaban 2 conchas, 0–3 conchas sin recuadro y 2 fotos sin cuadrado detectado.
-- M102 fotos 17–19 saltadas (primer plano, recuadros inservibles). **M103 fotos 1–17 entregadas** (~52 conchas visibles,
-  3–4 cholgas; varias conchas tapadas). Total Ramón: **55 de 89** entregadas.
-- Pendiente del etiquetado: M103 fotos 18–26, M104 (10), M105 (12) y las 75 de Jesús.
+- M102 fotos 17–19 saltadas (primer plano, recuadros inservibles). **M103 completa (26 fotos)**: ~50–53 conchas
+  visibles por foto, 3–4 cholgas (en algunas fotos una cholga queda tapada). Total Ramón: **64 de 89** entregadas.
+- **2026-12-01 · Ramón completo:** M104 (10 fotos, ~62 conchas, **2 cholgas**) y M105 (12 fotos, ~65 conchas,
+  **3 cholgas**) entregadas. Proyecto "Choritos RO": **86 fotos etiquetadas + 3 saltadas**, 3918 choritos,
+  290 cholgas y 86 referencias. Export COCO en el PC de Lucas: `C:\MusselApp-fotos\etiquetas_RO_coco.json`
+  (falta subirlo a Drive `dataset_v1/etiquetas/`; el conector de Drive no sube archivos de ese tamaño).
+- **Jesús (75 fotos):** limpieza automática de las pre-etiquetas (se quita el recuadro de menor puntaje cuando dos
+  se solapan > 60 %). Entregadas las **46 fotos espaciadas (≤ 40 conchas)**; las **29 densas** (60–85 conchas en paño
+  arrugado) se saltaron: corregirlas a mano no cabía en el plazo y con errores ensucian el entrenamiento.
+- **Entrenamiento model_v1 (1-dic, PC de Lucas, GTX 1650 4 GB):** Colab sin GPU (cuota gratis agotada), así que se
+  entrenó local (torch 2.14.1+cu130 en `venv-train`). Dataset: 132 fotos / 5538 recuadros, separado por bandeja:
+  train 93 · valid 18 (M100, M012, M013, M017) · test 21 (M101, M104, M007, M014, M023), con cholgas y referencia en
+  valid y test. RF-DETR Nano desde pesos COCO, 40 épocas, batch 2 × 4. ~1 min por época.
+  Archivos en `C:\MusselApp-fotos\` (dataset/, entreno_v1/, export_v1/, scripts *_v1.py).
+- **Resultado model_v1 (test, 21 fotos, mismo post-proceso que la app, `evaluar_tflite.py`):**
+
+  | Métrica | Meta | INT8 (app) | FP16 |
+  |---|---|---|---|
+  | Error medio del conteo | ≤ 10 % | 6,4 % ✓ | 4,6 % ✓ |
+  | Recall de chorito | ≥ 85 % | 87,2 % ✓ | 89,7 % ✓ |
+  | Confusión de especie | ≤ 10 % | 5,7 % ✓ | 5,6 % ✓ |
+  | Recall de cholga | — | 10,4 % ✗ | 10,4 % |
+  | Referencia encontrada | — | 100 % | 100 % |
+  | Tiempo en PC (XNNPACK) | — | 220 ms | 211 ms |
+
+  mAP@50 PyTorch en test 0,761 (mAP@50:95 0,651). **Go para el conteo; no-go para la especie**: en M101 las 4 cholgas
+  salen como chorito. Causa: pocas cholgas en el entrenamiento (197 recuadros de 3 bandejas). En la app y la demo:
+  "Conteo automático (experimental)" y el operario corrige la especie (plan B parcial). Calibre: sin medidas a mano
+  de Ramón, `validar_calibre.py` no se pudo correr; `pred_v1_int8.json` queda listo para cuando estén.
+- Publicado como pre-release `model-v1` en MusselApp-ML (INT8 + labels.txt + modelo.json).
+- Pendiente: Ramón integra v1 y mide tiempo en teléfono; más fotos de cholga si hay tiempo (reentrenar toma ~45 min
+  en la GTX 1650 del PC de Lucas, script `C:\MusselApp-fotos\entrenar_v1.py`); subir `etiquetas_coco.json` a Drive.
 
 ### 2026-12-01 · Ramón
 - **Planilla `planilla_fotos` llena** para M100–M105 (conteo a mano marcando cada concha sobre una foto):
