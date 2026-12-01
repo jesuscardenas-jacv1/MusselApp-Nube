@@ -72,7 +72,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
 | 10 | `DetectorLiteRt` | Ramón | Se puede adelantar con `model-v0-sintetico` |
-| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6, revisado por Lucas). Faltan los ajustes de su revisión y el PR hacia `feature/ml-conteo` |
+| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Falta la prueba con `npm run cargar` y el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
 ## 3. Piezas ya hechas que los demás usan (PR #55)
@@ -337,4 +337,15 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Publicado como pre-release `model-v1` en MusselApp-ML (INT8 + labels.txt + modelo.json).
 - Pendiente: Ramón integra v1 y mide tiempo en teléfono; más fotos de cholga si hay tiempo (reentrenar toma ~45 min
   en la GTX 1650 del PC de Lucas, script `C:\MusselApp-fotos\entrenar_v1.py`); subir `etiquetas_coco.json` a Drive.
+
+### 2026-12-01 · Jesús
+
+- `git merge origin/feature/ml-conteo` en `feature/ml-portal` (trae el #59 y la bitácora; sin conflictos: nadie más toca `web-supervisor/index.html`).
+- Ajustes de la revisión de Lucas en la tarjeta del detalle (`conteoMlHtml`):
+  - Título **"Conteo automático (experimental)"** (regla del caso ALDEMAR).
+  - **Plan B:** si todas las detecciones traen `o: "O"`, la tarjeta se titula **"Conteo asistido"**, dice "individuos marcados" y no muestra el aviso "agregó N a mano".
+  - Los dos porcentajes suman siempre 100 (se redondea el de choritos y el de cholgas es el resto).
+  - Opcional hecho: línea "Bajo talla mínima legal" por especie (chorito < 50 mm, cholga < 70 mm), calculada desde `detecciones[].mm`. Solo aparece si hay medidas.
+- Probado en una copia local con datos inyectados (modelo con corrección, todo `o: "O"` y 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
+- Pendiente: probar en el emulador con `npm run cargar` y abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
 

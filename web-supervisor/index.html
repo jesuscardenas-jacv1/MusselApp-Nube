@@ -760,6 +760,8 @@
   .ml-cal tbody th .ml-pt { margin-right: 6px; vertical-align: -1px; }
   .ml-cal .ml-sin { color: var(--texto-3); text-align: left; }
   .ml-nota { margin: 0; font-size: 12px; color: var(--texto-2); }
+  .ml-legal { margin: 8px 0 0; font-size: 12px; color: var(--texto-2); }
+  .ml-legal b { color: var(--texto); font-weight: 600; }
   .ml-aviso { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--r-sm); background: var(--pend-suave); color: var(--pend-texto); font-size: 13px; }
   .ml-ver { margin: 0; font-size: 11px; color: var(--texto-3); }
   .ml-hist { background: var(--superficie); border-radius: var(--r-sm); padding: 10px 10px 6px; }
@@ -1909,44 +1911,55 @@
 
   // ── Detalle (panel lateral) y dictamen ────────────────────────────────
   // Tarjeta "Conteo automático" del detalle: solo aparece si la muestra trae ml (fase ML)
-  function statsMm(lista) {
+  // Talla mínima legal (informe técnico de Lucas): chorito 50 mm, cholga 70 mm
+  var TALLA_LEGAL = { C: 50, K: 70 };
+  function statsMm(lista, legal) {
     var v = lista.map(function (d) { return d.mm; }).filter(function (x) { return x != null; });
     if (!v.length) return null;
     var suma = v.reduce(function (a, b) { return a + b; }, 0);
-    return { n: v.length, prom: suma / v.length, min: Math.min.apply(null, v), max: Math.max.apply(null, v) };
+    var bajo = v.filter(function (x) { return x < legal; }).length;
+    return { n: v.length, prom: suma / v.length, min: Math.min.apply(null, v), max: Math.max.apply(null, v), bajo: bajo };
   }
   function conteoMlHtml(m) {
     var ml = m.ml;
     if (!ml) return '';
     var ch = Math.max(0, ml.choritos), co = Math.max(0, ml.cholgas), tot = ml.total > 0 ? ml.total : ch + co;
-    var pct = function (x) { return tot > 0 ? Math.round(x * 100 / tot) : 0; };
+    // Los dos porcentajes suman siempre 100: se redondea uno y el otro es el resto
+    var base = ch + co, pctCh = base > 0 ? Math.round(ch * 100 / base) : 0, pctCo = base > 0 ? 100 - pctCh : 0;
     var dets = m.detecciones;
-    var sc = statsMm(dets.filter(function (d) { return d.e === 'C'; })), sk = statsMm(dets.filter(function (d) { return d.e === 'K'; }));
+    // Plan B (conteo asistido): si todas las detecciones las marcó el operario, no hubo conteo automático
+    var asistido = dets.length > 0 && dets.every(function (d) { return d.o === 'O'; });
+    var titulo = asistido ? 'Conteo asistido' : 'Conteo automático (experimental)';
+    var sc = statsMm(dets.filter(function (d) { return d.e === 'C'; }), TALLA_LEGAL.C), sk = statsMm(dets.filter(function (d) { return d.e === 'K'; }), TALLA_LEGAL.K);
     // Si las detecciones no traen mm pero el resumen sí trae la talla promedio, se muestra al menos el promedio
-    if (!sc && ml.tallaChoritoMm != null && ml.choritos > 0) sc = { n: null, prom: ml.tallaChoritoMm, min: null, max: null };
-    if (!sk && ml.tallaCholgaMm != null && ml.cholgas > 0) sk = { n: null, prom: ml.tallaCholgaMm, min: null, max: null };
+    if (!sc && ml.tallaChoritoMm != null && ml.choritos > 0) sc = { n: null, prom: ml.tallaChoritoMm, min: null, max: null, bajo: null };
+    if (!sk && ml.tallaCholgaMm != null && ml.cholgas > 0) sk = { n: null, prom: ml.tallaCholgaMm, min: null, max: null, bajo: null };
     var agregadas = dets.filter(function (d) { return d.o === 'O'; }).length;
     var fila = function (nombre, clase, st) {
       return '<tr><th scope="row"><i class="ml-pt ' + clase + '"></i>' + nombre + '</th>' +
         (st ? '<td>' + n1(st.prom) + '</td><td>' + n0(st.min) + '</td><td>' + n0(st.max) + '</td><td>' + n0(st.n) + '</td>'
           : '<td colspan="4" class="ml-sin">Sin medidas</td>') + '</tr>';
     };
-    return '<section class="caja-ml" aria-label="Conteo automático">' +
-      '<div class="ml-cab"><span>' + ico('check', 'ch') + 'Conteo automático</span><small>' + esc(n0(tot)) + ' individuos detectados</small></div>' +
+    var legal = [];
+    if (sc && sc.n) legal.push('choritos <b>' + Math.round(sc.bajo * 100 / sc.n) + ' %</b> (&lt; ' + TALLA_LEGAL.C + ' mm)');
+    if (sk && sk.n) legal.push('cholgas <b>' + Math.round(sk.bajo * 100 / sk.n) + ' %</b> (&lt; ' + TALLA_LEGAL.K + ' mm)');
+    return '<section class="caja-ml" aria-label="' + titulo + '">' +
+      '<div class="ml-cab"><span>' + ico('check', 'ch') + titulo + '</span><small>' + esc(n0(tot)) + (asistido ? ' individuos marcados' : ' individuos detectados') + '</small></div>' +
       '<div class="tres dos compacto">' +
-        '<div><small><i class="ml-pt c"></i>Choritos</small><b>' + n0(ch) + '</b><em>' + pct(ch) + ' % del total</em></div>' +
-        '<div><small><i class="ml-pt k"></i>Cholgas</small><b>' + n0(co) + '</b><em>' + pct(co) + ' % del total</em></div>' +
+        '<div><small><i class="ml-pt c"></i>Choritos</small><b>' + n0(ch) + '</b><em>' + pctCh + ' % del total</em></div>' +
+        '<div><small><i class="ml-pt k"></i>Cholgas</small><b>' + n0(co) + '</b><em>' + pctCo + ' % del total</em></div>' +
       '</div>' +
-      '<div class="ml-barra" role="img" aria-label="' + pct(ch) + ' % choritos y ' + pct(co) + ' % cholgas"><i style="width:' + pct(ch) + '%"></i></div>' +
+      '<div class="ml-barra" role="img" aria-label="' + pctCh + ' % choritos y ' + pctCo + ' % cholgas"><i style="width:' + pctCh + '%"></i></div>' +
       (sc || sk
         ? '<table class="ml-cal"><caption>Calibre por especie (mm)</caption><thead><tr><th></th><th>Promedio</th><th>Mín.</th><th>Máx.</th><th>Medidos</th></tr></thead><tbody>' +
-            fila('Choritos', 'c', sc) + fila('Cholgas', 'k', sk) + '</tbody></table>'
+            fila('Choritos', 'c', sc) + fila('Cholgas', 'k', sk) + '</tbody></table>' +
+            (legal.length ? '<p class="ml-legal">Bajo talla mínima legal: ' + legal.join(' · ') + '</p>' : '')
         : '<p class="ml-nota">Sin calibre: la foto no traía el cuadrado de referencia de 40 mm.</p>') +
       (dets.some(function (d) { return d.mm != null; })
         ? '<div class="ml-hist"><small>Distribución de calibres</small><div class="grafico bajo"><canvas id="g-calibres" role="img" aria-label="Histograma de calibres por rangos de 5 mm, choritos y cholgas"></canvas></div></div>' : '') +
-      (ml.editado ? '<p class="ml-aviso">' + ico('lapiz', 'ch') + '<span>El operario corrigió el conteo automático' +
+      (ml.editado && !asistido ? '<p class="ml-aviso">' + ico('lapiz', 'ch') + '<span>El operario corrigió el conteo automático' +
         (agregadas ? ' y agregó <b>' + n0(agregadas) + '</b> ' + (agregadas === 1 ? 'individuo' : 'individuos') + ' a mano' : '') + '.</span></p>' : '') +
-      '<p class="ml-ver">Modelo ' + esc(ml.version || 'sin versión') + '</p>' +
+      '<p class="ml-ver">' + (asistido ? 'Marcado por el operario · ' : '') + 'Modelo ' + esc(ml.version || 'sin versión') + '</p>' +
     '</section>';
   }
   // Histograma de calibres del detalle: rangos de 5 mm de 30 a 95; "<30" y "≥95" solo si hay individuos fuera
