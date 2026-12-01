@@ -233,7 +233,7 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Pendiente: que Ramón llene la planilla; corregir etiquetas (las densas toman tiempo); cholgas siguen siendo pocas.
 - **Etiquetado (Label Studio, proyecto "Choritos RO"):** **M100 (15 fotos) y M101 (7) entregadas**, 22 de 89.
   M100: 29 conchas (28 desde la foto 12), siempre **3 cholgas** + referencia. M101: 26 conchas, **4 cholgas**,
-  1 marcada `duda` (concha muy cubierta de fouling; falta que Lucas o Ramón decidan) + referencia.
+  1 muy cubierta de fouling que Lucas confirmó como chorito (22 choritos) + referencia.
   Errores típicos del pre-etiquetado que hubo que corregir: concha partida en dos recuadros (mitad y mitad),
   recuadro que corta la punta de la concha, pedazos sueltos, un recuadro que tomaba 2 conchas y el cuadrado de 40 mm
   marcado como "chorito". En Label Studio los recuadros se borran con **Backspace** (no con Supr).
