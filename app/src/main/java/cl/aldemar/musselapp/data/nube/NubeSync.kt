@@ -7,6 +7,7 @@ import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import android.util.Base64
 import android.util.Log
+import cl.aldemar.musselapp.BuildConfig
 import cl.aldemar.musselapp.data.model.EstadoMuestra
 import cl.aldemar.musselapp.data.model.Muestra
 import cl.aldemar.musselapp.util.AlertasMuestra
@@ -52,7 +53,14 @@ data class ValoresCorregidos(
  * esta clase solo copia las muestras a la nube y trae de vuelta los dictámenes.
  * Todo fallo es no fatal: la muestra queda pendiente de sincronizar.
  */
-class NubeSync(context: Context) : ServicioNube {
+class NubeSync(
+    context: Context,
+    /**
+     * Campos `ml` y `detecciones` del conteo automático de una muestra (ver [ResultadoMlNube.desdeLocal]);
+     * null si se contó a mano. Solo se usa con `BuildConfig.CONTEO_ML`: apagado, se sube lo mismo que en la v1.3.2.
+     */
+    private val camposMl: (suspend (Long) -> Map<String, Any>?)? = null,
+) : ServicioNube {
 
     private val prefs = context.applicationContext.getSharedPreferences("nube", Context.MODE_PRIVATE)
 
@@ -173,6 +181,9 @@ class NubeSync(context: Context) : ServicioNube {
                 CAMPO_DUENO to uid,
                 "instalacion" to instalacion,
             )
+            // Conteo automático (fase ML): si la muestra lo tiene, va con el formato del contrato. Si la nube ya
+            // tiene un dictamen, ProteccionDictamen.filtrar lo quita (lo que vio el supervisor no cambia)
+            if (BuildConfig.CONTEO_ML) camposMl?.invoke(m.id)?.let { datos.putAll(it) }
             // La foto va en su propio documento (fotos/{id}): así quien escucha la colección de muestras
             // (el portal y los teléfonos) no descarga todas las fotos; el portal la pide al abrir la muestra
             val foto = fotoBase64(m.fotoRuta)
