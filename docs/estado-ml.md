@@ -74,7 +74,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55) y subida en `NubeSync` (PR #62, espera el #59) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
-| 10 | `DetectorLiteRt` | Ramón | **Funciona en el A33** con `model_v1` (`feature/ml-modelo`, LiteRT 1.4.2): 0,7–0,8 s por conteo (1,2 s el primero). 264 pruebas en verde. Falta PR. Teselado: decidir con Lucas (densas cuentan de menos) |
+| 10 | `DetectorLiteRt` | Ramón | **Funciona en el A33** (`feature/ml-modelo`, LiteRT 1.4.2, ahora con `model_v2`): 0,7–0,8 s por conteo (1,2 s el primero). 265 pruebas en verde. PR en borrador (espera el #60). Teselado: decidir con Lucas (densas cuentan de menos) |
 | 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Probado en el emulador. Falta el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
@@ -440,3 +440,6 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Pendiente: validar la talla con regla (10 conchas de una bandeja con foto) antes de mostrarla en la demo; PR del
   paso 10 (abierto como borrador). Corregido: el resumen ya dice "1 cholga" / "1 chorito". **Para Lucas:** la talla media por especie no tiene columna en Room;
   `NubeSync` puede calcular `tallaChoritoMm` y `tallaCholgaMm` con el `largoMm` de las detecciones vigentes.
+- **Cambio a model_v2** (lo pidió Lucas): solo se reemplazó el `.tflite` en assets (`modelo.json` y `labels.txt` del
+  release) y el nombre por defecto en `DetectorLiteRt`. Con las 89 fotos de Ramón: error medio 11,0 % (v1: 11,9 %);
+  M103 51 de 66 (v1: 48,5), M104 55 de 68, M105 66 de 70; cholgas casi igual que v1. Sin probar aún en el A33.

@@ -1,17 +1,39 @@
 {
-  "version": "model_v1",
-  "advertencia": "Conteo EXPERIMENTAL (caso ALDEMAR). Cuenta bien; la especie cholga casi no la reconoce todavía (recall 10 %): el operario debe revisar la especie.",
+  "version": "model_v2",
+  "advertencia": "Conteo EXPERIMENTAL (caso ALDEMAR). Cuenta bien; la cholga la reconoce poco (recall 15 %): el operario debe revisar la especie.",
   "arquitectura": "RF-DETR Nano (Apache 2.0), rfdetr 1.12.0, INT8 de rango dinámico",
-  "archivo": "model_v1.tflite",
-  "entrada": { "forma": [1, 384, 384, 3], "tipo": "float32", "normalizacion": "RGB/255, luego (x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]" },
+  "archivo": "model_v2.tflite",
+  "entrada": {
+    "forma": [
+      1,
+      384,
+      384,
+      3
+    ],
+    "tipo": "float32",
+    "normalizacion": "RGB/255, luego (x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]"
+  },
   "salidas": {
     "0": "puntajes [1, 300, 4] sin sigmoide: columna 0 = chorito, 1 = cholga, 2 = referencia, 3 sin uso",
     "1": "cajas [1, 300, 4]: centro x, centro y, ancho, alto (normalizados 0-1)"
   },
   "nota": "En INT8 los tensores pierden el nombre: identificarlos por posición (0 y 1), igual que en v0.",
-  "etiquetas": ["chorito", "cholga", "referencia"],
-  "umbral_confianza": 0.40,
+  "etiquetas": [
+    "chorito",
+    "cholga",
+    "referencia"
+  ],
+  "umbral_confianza": 0.4,
   "referencia_mm": 40.0,
-  "metricas_test": { "fotos": 21, "error_conteo_pct": 6.4, "recall_chorito_pct": 87.2, "confusion_especie_pct": 5.7, "recall_cholga_pct": 10.4, "referencia_encontrada_pct": 100, "mAP50_pytorch": 0.761, "tiempo_pc_ms": 220 },
-  "datos": "132 fotos (89 de Ramón M100-M105 con referencia, 46 de Jesús), 5538 recuadros; split por bandeja train 93 / valid 18 / test 21."
+  "metricas_test": {
+    "fotos": 21,
+    "error_conteo_pct": 6.0,
+    "recall_chorito_pct": 88.3,
+    "confusion_especie_pct": 5.5,
+    "recall_cholga_pct": 14.6,
+    "referencia_encontrada_pct": 100,
+    "mAP50_pytorch": 0.783,
+    "tiempo_pc_ms": 219
+  },
+  "datos": "132 fotos (89 de Ramón M100-M105 con referencia, 46 de Jesús), 5538 recuadros; split por bandeja train 93 / valid 18 / test 21. Fotos con cholga repetidas x4 en entrenamiento."
 }

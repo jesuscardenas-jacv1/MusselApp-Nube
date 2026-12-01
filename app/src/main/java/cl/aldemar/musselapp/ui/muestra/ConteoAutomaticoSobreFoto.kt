@@ -248,7 +248,7 @@ internal fun RevisionSobreImagen(
                 color = Paleta.TextoSuave,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            // model_v1 casi no reconoce la cholga (recall 10 %): la especie la corrige el operario
+            // El modelo todavía reconoce poco la cholga (model_v2: recall 15 %): la especie la corrige el operario
             Text(
                 "El modelo aún no distingue bien las cholgas: tócalas para marcarlas.",
                 color = Paleta.Error,

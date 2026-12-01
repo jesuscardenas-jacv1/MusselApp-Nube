@@ -95,7 +95,7 @@ class DetectorLiteRt(private val context: Context) : DetectorMuestra {
     companion object {
         private const val TAG = "DetectorLiteRt"
         private const val CARPETA = "ml/"
-        private const val ARCHIVO_MODELO = "model_v1.tflite"
+        private const val ARCHIVO_MODELO = "model_v2.tflite"
         private const val HILOS = 4
         private const val UMBRAL_POR_DEFECTO = 0.40f
 
