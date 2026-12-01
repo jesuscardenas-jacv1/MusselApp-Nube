@@ -6,6 +6,20 @@
 
 **Última actualización:** 2026-12-01 (Lucas)
 
+## Plan hasta el jueves 3 (leer primero)
+
+**Regla:** cada uno en su rama, `git merge origin/feature/ml-conteo` al empezar cada sesión, PR hacia
+`feature/ml-conteo` apenas algo funcione (no esperar a tenerlo perfecto). Aviso corto por WhatsApp al abrir o fusionar un PR.
+
+| Quién | Hoy martes 1 | Miércoles 2 | Jueves 3 (antes de presentar) |
+|---|---|---|---|
+| **Ramón** (camino crítico) | Fusionar el PR #59 (CI en verde). Cambiar el detector simulado por el TFLite real con `model_v1` ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1)) | Pantalla de revisión: corregir especie, agregar y quitar. Medir tiempo en el teléfono (≤ 1,5 s). PR | APK de demo instalado en el teléfono de prueba |
+| **Jesús** | Abrir el PR de `feature/ml-portal` → `feature/ml-conteo` y probarlo con `npm run cargar` en el emulador | Presentación y guion de demo (5 min): título "Conteo automático (experimental)", métricas de `model_v1` | Ensayo de la demo con los tres |
+| **Lucas** | `model_v2` (cholgas) y revisar el PR #59 | NubeSync sube `ml` y `detecciones` (con Room v8 del #59) y pruebas de reglas | Lista `prueba-final-ml.md` (bloques A–E); respaldo de Firestore antes de publicar |
+
+**Plan B si el TFLite no entra a tiempo en la app:** `CONTEO_ML = false` (la app queda como la v1.3.2) y el conteo con ML
+se muestra aparte con las fotos de prueba y sus métricas. **Miércoles 2 en la noche: los tres deciden go/no-go.**
+
 ## Novedades (léelas antes de empezar)
 
 Lo que cambió el 25-nov y qué hace cada uno. Cuando lo hayas hecho, no hace falta borrarlo: la próxima persona que
