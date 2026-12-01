@@ -346,7 +346,7 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   - **Plan B:** si todas las detecciones traen `o: "O"`, la tarjeta se titula **"Conteo asistido"**, dice "individuos marcados" y no muestra el aviso "agregó N a mano".
   - Los dos porcentajes suman siempre 100 (se redondea el de choritos y el de cholgas es el resto).
   - Opcional hecho: línea "Bajo talla mínima legal" por especie (chorito < 50 mm, cholga < 70 mm), calculada desde `detecciones[].mm`. Solo aparece si hay medidas.
-- La tarjeta experimental se destaca: borde y cabecera ámbar, insignia **EXPERIMENTAL** y la nota "Resultado de inteligencia artificial en prueba: revísalo con la foto antes de validar". El texto accesible sigue siendo "Conteo automático (experimental)". En "Conteo asistido" no aparece.
+- La tarjeta experimental se destaca: cabecera ámbar con la insignia **EXPERIMENTAL**. El texto accesible sigue siendo "Conteo automático (experimental)". En "Conteo asistido" no aparece.
 - Probado en el emulador con `npm run cargar` (P001 a P006) y en una copia local con datos inyectados (todo `o: "O"`; 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
 - Pendiente: abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
 

@@ -746,13 +746,11 @@
   .caja-ml .ml-cab span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--texto); }
   .caja-ml .ml-cab small { font-size: 12px; color: var(--texto-2); font-weight: 600; }
   .caja-ml .tres div { background: var(--superficie); }
-  /* Conteo con IA en fase experimental: borde y cabecera ámbar para que se note que es un resultado en prueba */
-  .caja-ml.exp { border: 1px solid #F3C77A; box-shadow: 0 0 0 3px var(--pend-suave); }
-  .caja-ml.exp .ml-cab { margin: -14px -14px 0; padding: 12px 14px; background: var(--pend-suave); border-bottom: 1px solid #F3C77A; border-radius: var(--r-md) var(--r-md) 0 0; }
+  /* Conteo con IA en fase experimental: cabecera ámbar con insignia para que se note que es un resultado en prueba */
+  .caja-ml.exp .ml-cab { margin: -14px -14px 0; padding: 12px 14px; background: var(--pend-suave); border-radius: var(--r-md) var(--r-md) 0 0; }
   .caja-ml.exp .ml-cab span { color: var(--pend-texto); }
   .caja-ml.exp .ml-cab small { color: var(--pend-texto); }
   .caja-ml .ml-cab .ml-exp { font-style: normal; padding: 3px 9px; border-radius: var(--r-pill); background: var(--pend-graf); color: #3B2300; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-  .ml-exp-nota { margin: 0; font-size: 12px; color: var(--pend-texto); }
   .caja-ml .tres small { display: flex; align-items: center; gap: 6px; }
   .ml-pt { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
   .ml-pt.c { background: #0F766E; }
@@ -1951,12 +1949,11 @@
     var legal = [];
     if (sc && sc.n) legal.push('choritos <b>' + Math.round(sc.bajo * 100 / sc.n) + ' %</b> (&lt; ' + TALLA_LEGAL.C + ' mm)');
     if (sk && sk.n) legal.push('cholgas <b>' + Math.round(sk.bajo * 100 / sk.n) + ' %</b> (&lt; ' + TALLA_LEGAL.K + ' mm)');
-    // Experimental: título con insignia ámbar y una nota; el texto accesible sigue siendo "Conteo automático (experimental)"
+    // Experimental: título con insignia ámbar; el texto accesible sigue siendo "Conteo automático (experimental)"
     var cab = asistido ? ico('check', 'ch') + titulo
       : ico('ia', 'ch') + 'Conteo automático <em class="ml-exp" aria-hidden="true">Experimental</em>';
     return '<section class="caja-ml' + (asistido ? '' : ' exp') + '" aria-label="' + titulo + '">' +
       '<div class="ml-cab"><span>' + cab + '</span><small>' + esc(n0(tot)) + (asistido ? ' individuos marcados' : ' individuos detectados') + '</small></div>' +
-      (asistido ? '' : '<p class="ml-exp-nota">Resultado de inteligencia artificial en prueba: revísalo con la foto antes de validar.</p>') +
       '<div class="tres dos compacto">' +
         '<div><small><i class="ml-pt c"></i>Choritos</small><b>' + n0(ch) + '</b><em>' + pctCh + ' % del total</em></div>' +
         '<div><small><i class="ml-pt k"></i>Cholgas</small><b>' + n0(co) + '</b><em>' + pctCo + ' % del total</em></div>' +
