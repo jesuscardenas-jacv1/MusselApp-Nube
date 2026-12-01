@@ -237,5 +237,8 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   Errores típicos del pre-etiquetado que hubo que corregir: concha partida en dos recuadros (mitad y mitad),
   recuadro que corta la punta de la concha, pedazos sueltos, un recuadro que tomaba 2 conchas y el cuadrado de 40 mm
   marcado como "chorito". En Label Studio los recuadros se borran con **Backspace** (no con Supr).
-- Pendiente del etiquetado: M102–M105 (67 fotos densas de Ramón) y las 75 de Jesús.
+- **M102 (densa, 55 conchas, 4 cholgas):** fotos 1–16 entregadas (13–15: 54, una queda tapada). Total: **38 de 89**
+  fotos de Ramón. En las densas el pre-etiquetado falla mucho más: en cada foto hubo 3–7 conchas partidas en dos,
+  1–3 recuadros que tomaban 2 conchas, 0–3 conchas sin recuadro y 2 fotos sin cuadrado detectado.
+- Pendiente del etiquetado: M102 fotos 17–19 (primer plano, muy encimadas), M103–M105 (48 fotos densas) y las 75 de Jesús.
 
