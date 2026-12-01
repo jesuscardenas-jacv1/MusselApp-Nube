@@ -452,3 +452,9 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Cambio a model_v2** (lo pidió Lucas): solo se reemplazó el `.tflite` en assets (`modelo.json` y `labels.txt` del
   release) y el nombre por defecto en `DetectorLiteRt`. Con las 89 fotos de Ramón: error medio 11,0 % (v1: 11,9 %);
   M103 51 de 66 (v1: 48,5), M104 55 de 68, M105 66 de 70; cholgas casi igual que v1. Sin probar aún en el A33.
+- **APK integrado en el A33 (1-dic, 14:43):** rama local (sin subir) con `feature/ml-modelo` (#63, incluye #60) +
+  `feature/ml-sync` (#62) y `model_v2.tflite`; 267 pruebas en verde. Falta que Ramón haga el recorrido del guion
+  (foto → corregir → guardar → portal) antes de fusionar #60, #62 y #63 en ese orden.
+- **Para conversar en el grupo:** al mover la cinta del tramo cambian los campos de choritos y cholgas. Es correcto
+  (son ind/m = conteo de la foto ÷ tramo, igual que el conteo asistido de v1.3.2), pero confunde porque el formulario no
+  muestra el total contado. Idea: texto bajo el campo, p. ej. "52 choritos en 55 cm → 95 ind/m". No implementado.
