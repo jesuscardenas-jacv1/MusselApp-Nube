@@ -39,6 +39,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Ramón** | **PR #62 (Lucas): la subida de `ml` y `detecciones` ya está hecha**, depende de tu #59. Fusiona primero el #59 | Al guardar el conteo, llena en la muestra `ml_total`, `ml_choritos`, `ml_cholgas`, `ml_modelo_version`, `ml_mm_por_px`, `ml_editado` y guarda las detecciones con `deteccionDao().reemplazar(id, …)`. Con eso se sube sola |
 | **Ramón** | **Usar model_v2** ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2)): igual a v1 pero mejor en todo (conteo 6,0 %, chorito 88 %, cholga 15 %). **model_v1 (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
 | **Todos** | **Fotos de Ramón (29-nov):** 89 en `crudas/` como `M100–M105_RO` (6 bandejas, **todas con el cuadrado de 40 mm**, fondo blanco; M102–M105 densas). Pre-etiquetadas en `preetiquetas/tareas_RO.json`. Algunas conchas con **costillas radiales = cholga** (M101–M104): quedaron como chorito y hay que cambiarlas en Label Studio | **Ramón:** llenar la planilla (choritos y cholgas a mano por bandeja). Todos: al etiquetar, revisar especie concha por concha |
 | **Todos** | **Primeras fotos del dataset (28-nov):** 75 de Jesús en `crudas/` como `M001–M035_JC` (solo choritos, sin referencia). **Faltan cholgas** y fotos con el cuadrado de 40 mm. Jesús y Ramón son editores del Drive `MusselApp-ML` | Subir fotos nuevas a `dataset_v1/subidas_lucas/` y avisar. Prioridad: **bandejas de cholgas** con referencia |
@@ -69,7 +70,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 5 | Room 7 → 8 | Ramón | **Hecho** en `feature/ml-app`. Pruebas instrumentadas compilan; las corre el CI. Falta PR |
 | 6 | Pantalla de revisión | Ramón | Sin empezar |
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
-| 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
+| 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55) y subida en `NubeSync` (PR #62, espera el #59) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
 | 10 | `DetectorLiteRt` | Ramón | Se puede adelantar con `model-v0-sintetico` |
 | 11 | Portal: tarjeta, histograma y recuadros | Jesús | Avanzado en `feature/ml-portal` (tarjeta, histograma y "Ver detecciones" funcionando con el emulador) |
@@ -321,4 +322,11 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   Test INT8: conteo 6,0 %, recall chorito 88,3 %, confusión 5,5 %, **recall cholga 14,6 %** (v1: 10,4 %), referencia
   100 %, mAP@50 0,783. Mejor que v1 en todo → publicado como pre-release `model-v2`; **es el que va en la app**.
   La cholga sigue débil: hacen falta más fotos de cholga (no más repeticiones).
+- Revisado el PR #59 de Ramón (Room v8, `CONTEO_ML`, detector simulado): migración 7→8 solo agrega columnas y tabla,
+  con prueba de `MigrationTestHelper`; `CONTEO_ML = false` en release; CI en verde. Sin observaciones.
+- Revisado el PR #61 de Jesús (portal): sin conflictos, CI verde, JS sin errores de sintaxis. Lo fusiona Jesús.
+- **PR #62 (`feature/ml-sync`, parte de `feature/ml-app`):** `ResultadoMlNube.desdeLocal` + `NubeSync(camposMl)` +
+  una línea en `AppContainer`. Sube `ml`/`detecciones` solo con `CONTEO_ML` y si `ml_total` no es null; sin las
+  detecciones eliminadas ni la referencia. 237 pruebas en verde. Las reglas no cambian; localmente no se pudieron
+  correr porque `firebase-tools` ahora pide Java 21 (este PC tiene 17): las corre el CI.
 
