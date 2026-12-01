@@ -1,5 +1,6 @@
 package cl.aldemar.musselapp
 
+import cl.aldemar.musselapp.data.ml.RevisionConteo
 import cl.aldemar.musselapp.data.model.EstadoMuestra
 import cl.aldemar.musselapp.data.model.Muestra
 import cl.aldemar.musselapp.data.model.Usuario
@@ -72,6 +73,15 @@ class MuestrasEnMemoria(iniciales: List<Muestra> = emptyList()) : MuestraReposit
     override suspend fun agregarMuestra(muestra: Muestra): Long {
         _muestras.update { listOf(muestra) + it }
         return muestra.id
+    }
+
+    /** Conteo automático recibido en el último guardado (null si se contó a mano). */
+    var ultimoConteoMl: RevisionConteo? = null
+        private set
+
+    override suspend fun agregarMuestra(muestra: Muestra, conteoMl: RevisionConteo?): Long {
+        ultimoConteoMl = conteoMl
+        return agregarMuestra(muestra)
     }
 
     override suspend fun sincronizar(): Int {

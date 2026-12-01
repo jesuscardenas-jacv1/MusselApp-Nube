@@ -1,5 +1,6 @@
 package cl.aldemar.musselapp.data.repository
 
+import cl.aldemar.musselapp.data.ml.RevisionConteo
 import cl.aldemar.musselapp.data.model.EstadoMuestra
 import cl.aldemar.musselapp.data.model.Muestra
 import cl.aldemar.musselapp.data.model.Usuario
@@ -36,6 +37,12 @@ interface MuestraRepository {
 
     /** Agrega una nueva muestra al repositorio y devuelve su id. */
     suspend fun agregarMuestra(muestra: Muestra): Long
+
+    /**
+     * Igual que [agregarMuestra], y además guarda el conteo automático que revisó el operario (sus detecciones y
+     * el resumen). Con [conteoMl] null es lo mismo que [agregarMuestra].
+     */
+    suspend fun agregarMuestra(muestra: Muestra, conteoMl: RevisionConteo?): Long = agregarMuestra(muestra)
 
     /** Envía al servidor las muestras guardadas localmente y devuelve cuántas se enviaron. */
     suspend fun sincronizar(): Int
