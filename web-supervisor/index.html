@@ -746,6 +746,13 @@
   .caja-ml .ml-cab span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--texto); }
   .caja-ml .ml-cab small { font-size: 12px; color: var(--texto-2); font-weight: 600; }
   .caja-ml .tres div { background: var(--superficie); }
+  /* Conteo con IA en fase experimental: borde y cabecera ámbar para que se note que es un resultado en prueba */
+  .caja-ml.exp { border: 1px solid #F3C77A; box-shadow: 0 0 0 3px var(--pend-suave); }
+  .caja-ml.exp .ml-cab { margin: -14px -14px 0; padding: 12px 14px; background: var(--pend-suave); border-bottom: 1px solid #F3C77A; border-radius: var(--r-md) var(--r-md) 0 0; }
+  .caja-ml.exp .ml-cab span { color: var(--pend-texto); }
+  .caja-ml.exp .ml-cab small { color: var(--pend-texto); }
+  .caja-ml .ml-cab .ml-exp { font-style: normal; padding: 3px 9px; border-radius: var(--r-pill); background: var(--pend-graf); color: #3B2300; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .ml-exp-nota { margin: 0; font-size: 12px; color: var(--pend-texto); }
   .caja-ml .tres small { display: flex; align-items: center; gap: 6px; }
   .ml-pt { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
   .ml-pt.c { background: #0F766E; }
@@ -1198,6 +1205,7 @@
     orden: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
     ordenSube: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
     ordenBaja: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    ia: '<path d="M12 3l1.8 4.7l4.7 1.8l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.7 1.8l1.8.7l-1.8.7L19 20l-.7-1.8l-1.8-.7l1.8-.7z"/>',
     tubo: '<path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5c-1.4 0-2.5-1.1-2.5-2.5V2"/><path d="M8.5 2h7"/><path d="M14.5 16h-5"/>',
     proyeccion: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 15 4-4 3 3 6-6"/><path d="M17 8h3v3"/>',
     tabla: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
@@ -1943,8 +1951,12 @@
     var legal = [];
     if (sc && sc.n) legal.push('choritos <b>' + Math.round(sc.bajo * 100 / sc.n) + ' %</b> (&lt; ' + TALLA_LEGAL.C + ' mm)');
     if (sk && sk.n) legal.push('cholgas <b>' + Math.round(sk.bajo * 100 / sk.n) + ' %</b> (&lt; ' + TALLA_LEGAL.K + ' mm)');
-    return '<section class="caja-ml" aria-label="' + titulo + '">' +
-      '<div class="ml-cab"><span>' + ico('check', 'ch') + titulo + '</span><small>' + esc(n0(tot)) + (asistido ? ' individuos marcados' : ' individuos detectados') + '</small></div>' +
+    // Experimental: título con insignia ámbar y una nota; el texto accesible sigue siendo "Conteo automático (experimental)"
+    var cab = asistido ? ico('check', 'ch') + titulo
+      : ico('ia', 'ch') + 'Conteo automático <em class="ml-exp" aria-hidden="true">Experimental</em>';
+    return '<section class="caja-ml' + (asistido ? '' : ' exp') + '" aria-label="' + titulo + '">' +
+      '<div class="ml-cab"><span>' + cab + '</span><small>' + esc(n0(tot)) + (asistido ? ' individuos marcados' : ' individuos detectados') + '</small></div>' +
+      (asistido ? '' : '<p class="ml-exp-nota">Resultado de inteligencia artificial en prueba: revísalo con la foto antes de validar.</p>') +
       '<div class="tres dos compacto">' +
         '<div><small><i class="ml-pt c"></i>Choritos</small><b>' + n0(ch) + '</b><em>' + pctCh + ' % del total</em></div>' +
         '<div><small><i class="ml-pt k"></i>Cholgas</small><b>' + n0(co) + '</b><em>' + pctCo + ' % del total</em></div>' +

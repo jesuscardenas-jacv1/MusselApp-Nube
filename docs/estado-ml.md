@@ -72,7 +72,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
 | 10 | `DetectorLiteRt` | Ramón | Se puede adelantar con `model-v0-sintetico` |
-| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Falta la prueba con `npm run cargar` y el PR hacia `feature/ml-conteo` |
+| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Probado en el emulador. Falta el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
 ## 3. Piezas ya hechas que los demás usan (PR #55)
@@ -346,6 +346,7 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   - **Plan B:** si todas las detecciones traen `o: "O"`, la tarjeta se titula **"Conteo asistido"**, dice "individuos marcados" y no muestra el aviso "agregó N a mano".
   - Los dos porcentajes suman siempre 100 (se redondea el de choritos y el de cholgas es el resto).
   - Opcional hecho: línea "Bajo talla mínima legal" por especie (chorito < 50 mm, cholga < 70 mm), calculada desde `detecciones[].mm`. Solo aparece si hay medidas.
-- Probado en una copia local con datos inyectados (modelo con corrección, todo `o: "O"` y 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
-- Pendiente: probar en el emulador con `npm run cargar` y abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
+- La tarjeta experimental se destaca: borde y cabecera ámbar, insignia **EXPERIMENTAL** y la nota "Resultado de inteligencia artificial en prueba: revísalo con la foto antes de validar". El texto accesible sigue siendo "Conteo automático (experimental)". En "Conteo asistido" no aparece.
+- Probado en el emulador con `npm run cargar` (P001 a P006) y en una copia local con datos inyectados (todo `o: "O"`; 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
+- Pendiente: abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
 
