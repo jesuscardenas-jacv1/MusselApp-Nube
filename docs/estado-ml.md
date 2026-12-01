@@ -41,6 +41,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
 | **Todos** | **El modelo no va en git (1-dic):** `app/src/main/assets/ml/*.tflite` está en `.gitignore` (30 MB). Para compilar con el conteo real hay que bajarlo: `gh release download model-v2 -R lucsaldivia-ux/MusselApp-ML -D app/src/main/assets/ml`. Sin el archivo la app compila igual y la Vista previa no muestra el botón de conteo automático | Bajarlo antes de armar el APK de demo. Lucas: para un modelo nuevo, cambia `archivo` y `version` en `modelo.json` (la app lee el nombre del modelo desde ahí) |
+| **Jesús** | **Guion de la demo listo:** [`guion-demo-ml.md`](guion-demo-ml.md) (5 min, quién hace qué, plan B y preguntas probables) y lámina de métricas de model_v2 (te la pasa Lucas) | Ajustarlo a la presentación de mañana miércoles 2 |
 | **Ramón** | **PR #62 (Lucas): la subida de `ml` y `detecciones` ya está hecha**, depende de tu #59. Fusiona primero el #59 | Al guardar el conteo, llena en la muestra `ml_total`, `ml_choritos`, `ml_cholgas`, `ml_modelo_version`, `ml_mm_por_px`, `ml_editado` y guarda las detecciones con `deteccionDao().reemplazar(id, …)`. Con eso se sube sola |
 | **Ramón** | **Usar model_v2** ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2)): igual a v1 pero mejor en todo (conteo 6,0 %, chorito 88 %, cholga 15 %). **model_v1 (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
 | **Todos** | **Fotos de Ramón (29-nov):** 89 en `crudas/` como `M100–M105_RO` (6 bandejas, **todas con el cuadrado de 40 mm**, fondo blanco; M102–M105 densas). Pre-etiquetadas en `preetiquetas/tareas_RO.json`. Algunas conchas con **costillas radiales = cholga** (M101–M104): quedaron como chorito y hay que cambiarlas en Label Studio | **Ramón:** llenar la planilla (choritos y cholgas a mano por bandeja). Todos: al etiquetar, revisar especie concha por concha |
@@ -363,6 +364,14 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - La tarjeta experimental se destaca: cabecera ámbar con la insignia **EXPERIMENTAL**. El texto accesible sigue siendo "Conteo automático (experimental)". En "Conteo asistido" no aparece.
 - Probado en el emulador con `npm run cargar` (P001 a P006) y en una copia local con datos inyectados (todo `o: "O"`; 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
 - Pendiente: abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
+- **Presentación adelantada al miércoles 2.** Integración local (rama `integracion`, sin subir) de `feature/ml-conteo`
+  + #60 (revisión) + #62 (subida) + #63 (DetectorLiteRt con model_v2): sin conflictos, `assembleDebug
+  testDebugUnitTest` en verde con **267 pruebas**. La revisión guarda `ml_*` y las detecciones, NubeSync las sube y el
+  portal las muestra: el circuito queda completo en código.
+- APK de demo con `model_v2.tflite` adentro: `C:\MusselApp-fotos\demo\MusselApp-demo-ml.apk` (80 MB, debug, CONTEO_ML encendido).
+- No se pudo probar en el emulador Android de este PC (sin aceleración por hardware). **Ramón lo prueba en el teléfono
+  de prueba** (foto → recuadros y tiempo → corregir especie, quitar y agregar → guardar → portal) y, si sale bien,
+  fusiona #60, #62 y #63 en ese orden.
 
 ### 2026-12-01 · Ramón
 - **Planilla `planilla_fotos` llena** para M100–M105 (conteo a mano marcando cada concha sobre una foto):
