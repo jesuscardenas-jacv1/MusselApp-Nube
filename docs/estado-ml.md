@@ -240,7 +240,7 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **M102 (densa, 55 conchas, 4 cholgas):** fotos 1–16 entregadas (13–15: 54, una queda tapada). Total: **38 de 89**
   fotos de Ramón. En las densas el pre-etiquetado falla mucho más: en cada foto hubo 3–7 conchas partidas en dos,
   1–3 recuadros que tomaban 2 conchas, 0–3 conchas sin recuadro y 2 fotos sin cuadrado detectado.
-- M102 fotos 17–19 saltadas (primer plano, recuadros inservibles). **M103 fotos 1–17 entregadas** (~52 conchas visibles,
-  3–4 cholgas; varias conchas tapadas). Total Ramón: **55 de 89** entregadas.
-- Pendiente del etiquetado: M103 fotos 18–26, M104 (10), M105 (12) y las 75 de Jesús.
+- M102 fotos 17–19 saltadas (primer plano, recuadros inservibles). **M103 completa (26 fotos)**: ~50–53 conchas
+  visibles por foto, 3–4 cholgas (en algunas fotos una cholga queda tapada). Total Ramón: **64 de 89** entregadas.
+- Pendiente del etiquetado: M104 (10), M105 (12) y las 75 de Jesús.
 
