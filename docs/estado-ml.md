@@ -4,7 +4,7 @@
 > Al terminar una sesión de trabajo, **agrega una entrada al final** (fecha, quién, qué hiciste, qué quedó pendiente)
 > y actualiza las tablas si cambió algo. El plan completo está en [`plan-fase-final.md`](plan-fase-final.md).
 
-**Última actualización:** 2026-11-30 (Lucas)
+**Última actualización:** 2026-12-01 (Lucas)
 
 ## Novedades (léelas antes de empezar)
 
@@ -23,6 +23,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Ramón** | **model_v1 listo (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
 | **Todos** | **Fotos de Ramón (29-nov):** 89 en `crudas/` como `M100–M105_RO` (6 bandejas, **todas con el cuadrado de 40 mm**, fondo blanco; M102–M105 densas). Pre-etiquetadas en `preetiquetas/tareas_RO.json`. Algunas conchas con **costillas radiales = cholga** (M101–M104): quedaron como chorito y hay que cambiarlas en Label Studio | **Ramón:** llenar la planilla (choritos y cholgas a mano por bandeja). Todos: al etiquetar, revisar especie concha por concha |
 | **Todos** | **Primeras fotos del dataset (28-nov):** 75 de Jesús en `crudas/` como `M001–M035_JC` (solo choritos, sin referencia). **Faltan cholgas** y fotos con el cuadrado de 40 mm. Jesús y Ramón son editores del Drive `MusselApp-ML` | Subir fotos nuevas a `dataset_v1/subidas_lucas/` y avisar. Prioridad: **bandejas de cholgas** con referencia |
 | **Ramón y Jesús** | PR #55 fusionado: `Calibre.kt`, `SalidaRfDetr.kt` y `ResultadoMlNube.kt` ya están en la rama base | `git merge origin/feature/ml-conteo` en tu rama |
@@ -254,4 +255,22 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   train 93 · valid 18 (M100, M012, M013, M017) · test 21 (M101, M104, M007, M014, M023), con cholgas y referencia en
   valid y test. RF-DETR Nano desde pesos COCO, 40 épocas, batch 2 × 4. ~1 min por época.
   Archivos en `C:\MusselApp-fotos\` (dataset/, entreno_v1/, export_v1/, scripts *_v1.py).
+- **Resultado model_v1 (test, 21 fotos, mismo post-proceso que la app, `evaluar_tflite.py`):**
+
+  | Métrica | Meta | INT8 (app) | FP16 |
+  |---|---|---|---|
+  | Error medio del conteo | ≤ 10 % | 6,4 % ✓ | 4,6 % ✓ |
+  | Recall de chorito | ≥ 85 % | 87,2 % ✓ | 89,7 % ✓ |
+  | Confusión de especie | ≤ 10 % | 5,7 % ✓ | 5,6 % ✓ |
+  | Recall de cholga | — | 10,4 % ✗ | 10,4 % |
+  | Referencia encontrada | — | 100 % | 100 % |
+  | Tiempo en PC (XNNPACK) | — | 220 ms | 211 ms |
+
+  mAP@50 PyTorch en test 0,761 (mAP@50:95 0,651). **Go para el conteo; no-go para la especie**: en M101 las 4 cholgas
+  salen como chorito. Causa: pocas cholgas en el entrenamiento (197 recuadros de 3 bandejas). En la app y la demo:
+  "Conteo automático (experimental)" y el operario corrige la especie (plan B parcial). Calibre: sin medidas a mano
+  de Ramón, `validar_calibre.py` no se pudo correr; `pred_v1_int8.json` queda listo para cuando estén.
+- Publicado como pre-release `model-v1` en MusselApp-ML (INT8 + labels.txt + modelo.json).
+- Pendiente: Ramón integra v1 y mide tiempo en teléfono; más fotos de cholga si hay tiempo (reentrenar toma ~45 min
+  en la GTX 1650 del PC de Lucas, script `C:\MusselApp-fotos\entrenar_v1.py`); subir `etiquetas_coco.json` a Drive.
 
