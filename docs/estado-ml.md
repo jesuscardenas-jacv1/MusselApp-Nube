@@ -229,6 +229,6 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   y relleno ≥ 0,85 (una concha llega a ~0,78): **83 de 89**, y 0 falsos en las 75 fotos de Jesús (que no tienen cuadrado).
 - **Label Studio local** (Lucas): instalado en un venv aparte (`label-studio` 1.23 necesita `sentry-sdk<3`, si no, no
   arranca). Proyecto "Choritos JC" con las 75 fotos de Jesús y sus predicciones importadas (fotos servidas desde
-  `C:\MusselApp-fotos\fotos`). Falta crear el de Ramón.
+  `C:\MusselApp-fotos\fotos`). Proyecto "Choritos RO" con las 89 de Ramón (bajadas en 6 zips por bandeja, `preetiquetas/RO_M10x.zip`) también importado y revisado: recuadros y referencia calzan.
 - Pendiente: que Ramón llene la planilla; corregir etiquetas (las densas toman tiempo); cholgas siguen siendo pocas.
 
