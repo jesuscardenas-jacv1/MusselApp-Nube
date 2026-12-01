@@ -73,7 +73,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55) y subida en `NubeSync` (PR #62, espera el #59) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
 | 10 | `DetectorLiteRt` | Ramón | Se puede adelantar con `model-v0-sintetico` |
-| 11 | Portal: tarjeta, histograma y recuadros | Jesús | Avanzado en `feature/ml-portal` (tarjeta, histograma y "Ver detecciones" funcionando con el emulador) |
+| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Probado en el emulador. Falta el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
 ## 3. Piezas ya hechas que los demás usan (PR #55)
@@ -144,6 +144,26 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Sorpresa 2:** RF-DETR lee las fotos sin aplicar la rotación EXIF, pero Label Studio etiqueta la foto ya girada:
   con fotos verticales del celular las etiquetas quedarían corridas. El notebook ahora endereza cada foto al
   prepararla y avisa si un tamaño no calza. Lo mismo vale para la app (nota en `ramon.md`, paso 10).
+
+### 2026-11-25 · Jesús
+- Rama `feature/ml-portal` creada desde `feature/ml-conteo`.
+- Paso 1: el portal usa el emulador de Firestore (8080) y Auth (9099) solo en `localhost`/`127.0.0.1`. Probado con los
+  datos de Lucas: entra con el supervisor de prueba y muestra las 6.
+- Paso 3: `normalizar()` lee `ml` (por defecto `null`) y `detecciones` (por defecto `[]`). Se descartan detecciones con
+  especie distinta de `C`/`K` o recuadro inválido; `mm` ≤ 0 cuenta como sin medida.
+- Paso 4: tarjeta "Conteo automático" en el detalle (columna de la foto): choritos y cholgas con %, barra de proporción,
+  calibre promedio, mínimo, máximo y cantidad medida por especie (desde `detecciones[].mm`), aviso si `ml.editado` con las
+  agregadas a mano (`o: "O"`) y versión del modelo. Sin `mm` dice que faltó la referencia. Una muestra sin `ml` no cambia.
+- Paso 5: histograma de calibres dentro de la tarjeta (Chart.js, `g-calibres`): rangos de 5 mm de 30 a 95, choritos
+  `#0F766E` y cholgas `#C76C05`. Agrega "<30" y "≥95" solo si hay individuos fuera; no aparece si nada trae `mm`.
+- **Aviso para Lucas:** en `scripts/datos-prueba-emulador/cargar.mjs` (línea 166) `detecciones: b.dets` quedó dentro de
+  un comentario y no se sube; corregido solo en la copia local de Jesús, sin commit.
+- Paso 6: interruptor "Ver detecciones" sobre la foto del detalle y `<canvas>` con los recuadros (chorito verde, cholga
+  ámbar, agregados por el operario con línea punteada). Con `object-fit: cover` se calcula la parte visible de la foto
+  (escala = máx(ancho/anchoNatural, alto/altoNatural) y centrado) antes de dibujar; en "Ampliar" se usa `contain` y la
+  foto se ve entera con los mismos recuadros. Se redibuja al cambiar el tamaño de la ventana. Probado con una foto
+  16:9 en el marco 4:3: los recuadros calzan en ambas vistas, en computador y celular.
+- Pendiente: probarlo en el emulador y abrir el PR hacia `feature/ml-conteo`.
 
 ### 2026-11-25 (después de mediodía) · Lucas
 - Jesús encontró un error en `scripts/datos-prueba-emulador/cargar.mjs`: `detecciones` había quedado dentro de un
@@ -329,4 +349,16 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   una línea en `AppContainer`. Sube `ml`/`detecciones` solo con `CONTEO_ML` y si `ml_total` no es null; sin las
   detecciones eliminadas ni la referencia. 237 pruebas en verde. Las reglas no cambian; localmente no se pudieron
   correr porque `firebase-tools` ahora pide Java 21 (este PC tiene 17): las corre el CI.
+
+### 2026-12-01 · Jesús
+
+- `git merge origin/feature/ml-conteo` en `feature/ml-portal` (trae el #59 y la bitácora; sin conflictos: nadie más toca `web-supervisor/index.html`).
+- Ajustes de la revisión de Lucas en la tarjeta del detalle (`conteoMlHtml`):
+  - Título **"Conteo automático (experimental)"** (regla del caso ALDEMAR).
+  - **Plan B:** si todas las detecciones traen `o: "O"`, la tarjeta se titula **"Conteo asistido"**, dice "individuos marcados" y no muestra el aviso "agregó N a mano".
+  - Los dos porcentajes suman siempre 100 (se redondea el de choritos y el de cholgas es el resto).
+  - Opcional hecho: línea "Bajo talla mínima legal" por especie (chorito < 50 mm, cholga < 70 mm), calculada desde `detecciones[].mm`. Solo aparece si hay medidas.
+- La tarjeta experimental se destaca: cabecera ámbar con la insignia **EXPERIMENTAL**. El texto accesible sigue siendo "Conteo automático (experimental)". En "Conteo asistido" no aparece.
+- Probado en el emulador con `npm run cargar` (P001 a P006) y en una copia local con datos inyectados (todo `o: "O"`; 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
+- Pendiente: abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
 

@@ -718,6 +718,12 @@
   .foto-detalle { position: relative; border: 0; padding: 0; width: 100%; border-radius: var(--r-md); overflow: hidden; background: #0B1E33; aspect-ratio: 16 / 9; display: block; cursor: zoom-in; }
   .foto-detalle img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-media) var(--curva); }
   .foto-detalle:hover img { transform: scale(1.02); }
+  .foto-detalle.con-det:hover img { transform: none; }
+  .foto-envoltura { position: relative; }
+  .foto-detalle .det-lienzo { position: absolute; left: 0; top: 0; pointer-events: none; display: none; }
+  .ver-det { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; background: rgba(11, 30, 51, .72); color: #fff; padding: 6px 10px; border-radius: var(--r-pill); font-family: inherit; font-size: 12px; font-weight: 600; }
+  .ver-det[aria-pressed="true"] { background: #0F766E; }
+  .ver-det:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .foto-detalle .lupa { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; background: rgba(11, 30, 51, .72); color: #fff; padding: 6px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; }
   .sin-foto { border-radius: var(--r-md); background: var(--superficie-2); height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--texto-2); font-size: 13px; }
   .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -734,6 +740,38 @@
   .ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 0; }
   .ficha dt { font-size: 12px; color: var(--texto-2); font-weight: 600; }
   .ficha dd { margin: 2px 0 0; font-weight: 500; }
+  /* Conteo automático (fase ML): chorito en verde y cholga en ámbar, como en las etiquetas del modelo */
+  .caja-ml { padding: 14px; border-radius: var(--r-md); background: var(--superficie-2); display: flex; flex-direction: column; gap: 10px; }
+  .caja-ml .ml-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .caja-ml .ml-cab span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--texto); }
+  .caja-ml .ml-cab small { font-size: 12px; color: var(--texto-2); font-weight: 600; }
+  .caja-ml .tres div { background: var(--superficie); }
+  /* Conteo con IA en fase experimental: cabecera ámbar con insignia para que se note que es un resultado en prueba */
+  .caja-ml.exp .ml-cab { margin: -14px -14px 0; padding: 12px 14px; background: var(--pend-suave); border-radius: var(--r-md) var(--r-md) 0 0; }
+  .caja-ml.exp .ml-cab span { color: var(--pend-texto); }
+  .caja-ml.exp .ml-cab small { color: var(--pend-texto); }
+  .caja-ml .ml-cab .ml-exp { font-style: normal; padding: 3px 9px; border-radius: var(--r-pill); background: var(--pend-graf); color: #3B2300; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .caja-ml .tres small { display: flex; align-items: center; gap: 6px; }
+  .ml-pt { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .ml-pt.c { background: #0F766E; }
+  .ml-pt.k { background: #C76C05; }
+  .ml-barra { height: 8px; border-radius: 99px; background: #C76C05; overflow: hidden; }
+  .ml-barra i { display: block; height: 100%; background: #0F766E; }
+  .ml-cal { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .ml-cal caption { text-align: left; font-size: 12px; font-weight: 600; color: var(--texto-2); padding-bottom: 6px; }
+  .ml-cal th, .ml-cal td { padding: 6px 4px; text-align: right; border-top: 1px solid var(--linea); }
+  .ml-cal thead th { font-size: 11px; font-weight: 600; color: var(--texto-3); border-top: 0; }
+  .ml-cal tbody th { text-align: left; font-weight: 600; white-space: nowrap; }
+  .ml-cal tbody th .ml-pt { margin-right: 6px; vertical-align: -1px; }
+  .ml-cal .ml-sin { color: var(--texto-3); text-align: left; }
+  .ml-nota { margin: 0; font-size: 12px; color: var(--texto-2); }
+  .ml-legal { margin: 8px 0 0; font-size: 12px; color: var(--texto-2); }
+  .ml-legal b { color: var(--texto); font-weight: 600; }
+  .ml-aviso { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--r-sm); background: var(--pend-suave); color: var(--pend-texto); font-size: 13px; }
+  .ml-ver { margin: 0; font-size: 11px; color: var(--texto-3); }
+  .ml-hist { background: var(--superficie); border-radius: var(--r-sm); padding: 10px 10px 6px; }
+  .ml-hist > small { display: block; font-size: 12px; font-weight: 600; color: var(--texto-2); margin-bottom: 2px; }
+  .ml-hist .grafico.bajo { height: 190px; }
   .caja-texto { padding: 14px; border-radius: var(--r-md); background: var(--superficie-2); }
   .fila-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   #mini-mapa { height: 180px; margin-top: 12px; border-radius: var(--r-sm); overflow: hidden; background: var(--superficie-3); z-index: 0; }
@@ -760,7 +798,9 @@
   .dictamen-hecho p { color: var(--texto); margin-top: 4px; white-space: pre-line; }
 
   .visor { position: fixed; inset: 0; z-index: 80; background: rgba(5, 14, 26, .92); display: flex; align-items: center; justify-content: center; padding: 40px; animation: aparece var(--t-media); }
-  .visor img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+  .visor-marco { position: relative; display: flex; max-width: 100%; max-height: 100%; }
+  .visor img { max-width: 100%; max-height: calc(100vh - 80px); object-fit: contain; border-radius: 12px; }
+  .visor .det-lienzo { position: absolute; left: 0; top: 0; pointer-events: none; }
   .visor .btn-icono { position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, .14); color: #fff; border-radius: 50%; width: 44px; height: 44px; }
   .visor .btn-icono:hover { background: rgba(255, 255, 255, .26); }
 
@@ -1163,6 +1203,7 @@
     orden: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
     ordenSube: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
     ordenBaja: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    ia: '<path d="M12 3l1.8 4.7l4.7 1.8l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.7 1.8l1.8.7l-1.8.7L19 20l-.7-1.8l-1.8-.7l1.8-.7z"/>',
     tubo: '<path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5c-1.4 0-2.5-1.1-2.5-2.5V2"/><path d="M8.5 2h7"/><path d="M14.5 16h-5"/>',
     proyeccion: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 15 4-4 3 3 6-6"/><path d="M17 8h3v3"/>',
     tabla: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
@@ -1196,6 +1237,26 @@
   function normalizarRut(r) { return String(r || '').toUpperCase().replace(/[^0-9K]/g, ''); }
   function num(v, def) { v = Number(v); return isFinite(v) ? v : def; }
   function numN(v) { return v == null || v === '' ? null : num(v, null); }
+  // Conteo automático: lo que el teléfono sube en ml y detecciones (contrato en docs/plan-fase-final.md §5).
+  // Todo se valida aquí: un dato raro se descarta en vez de romper el detalle.
+  function normalizarMl(o) {
+    if (!o || typeof o !== 'object') return null;
+    return { version: o.version ? String(o.version) : '', total: num(o.total, 0), choritos: num(o.choritos, 0), cholgas: num(o.cholgas, 0),
+      mmPorPx: numN(o.mmPorPx), tallaChoritoMm: numN(o.tallaChoritoMm), tallaCholgaMm: numN(o.tallaCholgaMm), editado: o.editado === true };
+  }
+  function normalizarDetecciones(a) {
+    if (!Array.isArray(a)) return [];
+    var fuera = [];
+    for (var i = 0; i < a.length && fuera.length < 2000; i++) {
+      var d = a[i];
+      if (!d || (d.e !== 'C' && d.e !== 'K')) continue;
+      var x = numN(d.x), y = numN(d.y), w = numN(d.w), h = numN(d.h);
+      if (x == null || y == null || w == null || h == null || w <= 0 || h <= 0) continue;
+      var mm = numN(d.mm);
+      fuera.push({ e: d.e, p: numN(d.p), x: x, y: y, w: w, h: h, mm: mm != null && mm > 0 ? mm : null, o: d.o === 'O' ? 'O' : 'M' });
+    }
+    return fuera;
+  }
   function normalizar(id, d) {
     var estado = ETIQUETA[d.estado] ? d.estado : 'PENDIENTE';
     return {
@@ -1229,7 +1290,10 @@
       alertas: Array.isArray(d.alertas) ? d.alertas.filter(function (a) { return ALERTAS[a]; }) : [],
       demo: d.demo === true,
       historico: d.historico === true,
-      valoresOperario: d.valoresOperario && typeof d.valoresOperario === 'object' ? { conteoIndM: num(d.valoresOperario.conteoIndM, 0), tallaMm: num(d.valoresOperario.tallaMm, 0), cholgasIndM: d.valoresOperario.cholgasIndM == null ? null : num(d.valoresOperario.cholgasIndM, null) } : null
+      valoresOperario: d.valoresOperario && typeof d.valoresOperario === 'object' ? { conteoIndM: num(d.valoresOperario.conteoIndM, 0), tallaMm: num(d.valoresOperario.tallaMm, 0), cholgasIndM: d.valoresOperario.cholgasIndM == null ? null : num(d.valoresOperario.cholgasIndM, null) } : null,
+      // Conteo automático (fase ML): resumen del modelo y recuadros. null y [] en las muestras sin conteo automático
+      ml: normalizarMl(d.ml),
+      detecciones: normalizarDetecciones(d.detecciones)
     };
   }
   // Ubicación, clima y alertas de la muestra
@@ -1451,6 +1515,11 @@
     if (!db) {
       firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
+      // En el computador de desarrollo usa el emulador local; publicado en Hosting, nunca entra aquí
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        db.useEmulator('127.0.0.1', 8080);
+        firebase.auth().useEmulator('http://127.0.0.1:9099');
+      }
       coleccion = db.collection('muestras');
       colFotos = db.collection('fotos');
     }
@@ -1847,6 +1916,130 @@
   }
 
   // ── Detalle (panel lateral) y dictamen ────────────────────────────────
+  // Tarjeta "Conteo automático" del detalle: solo aparece si la muestra trae ml (fase ML)
+  // Talla mínima legal (informe técnico de Lucas): chorito 50 mm, cholga 70 mm
+  var TALLA_LEGAL = { C: 50, K: 70 };
+  function statsMm(lista, legal) {
+    var v = lista.map(function (d) { return d.mm; }).filter(function (x) { return x != null; });
+    if (!v.length) return null;
+    var suma = v.reduce(function (a, b) { return a + b; }, 0);
+    var bajo = v.filter(function (x) { return x < legal; }).length;
+    return { n: v.length, prom: suma / v.length, min: Math.min.apply(null, v), max: Math.max.apply(null, v), bajo: bajo };
+  }
+  function conteoMlHtml(m) {
+    var ml = m.ml;
+    if (!ml) return '';
+    var ch = Math.max(0, ml.choritos), co = Math.max(0, ml.cholgas), tot = ml.total > 0 ? ml.total : ch + co;
+    // Los dos porcentajes suman siempre 100: se redondea uno y el otro es el resto
+    var base = ch + co, pctCh = base > 0 ? Math.round(ch * 100 / base) : 0, pctCo = base > 0 ? 100 - pctCh : 0;
+    var dets = m.detecciones;
+    // Plan B (conteo asistido): si todas las detecciones las marcó el operario, no hubo conteo automático
+    var asistido = dets.length > 0 && dets.every(function (d) { return d.o === 'O'; });
+    var titulo = asistido ? 'Conteo asistido' : 'Conteo automático (experimental)';
+    var sc = statsMm(dets.filter(function (d) { return d.e === 'C'; }), TALLA_LEGAL.C), sk = statsMm(dets.filter(function (d) { return d.e === 'K'; }), TALLA_LEGAL.K);
+    // Si las detecciones no traen mm pero el resumen sí trae la talla promedio, se muestra al menos el promedio
+    if (!sc && ml.tallaChoritoMm != null && ml.choritos > 0) sc = { n: null, prom: ml.tallaChoritoMm, min: null, max: null, bajo: null };
+    if (!sk && ml.tallaCholgaMm != null && ml.cholgas > 0) sk = { n: null, prom: ml.tallaCholgaMm, min: null, max: null, bajo: null };
+    var agregadas = dets.filter(function (d) { return d.o === 'O'; }).length;
+    var fila = function (nombre, clase, st) {
+      return '<tr><th scope="row"><i class="ml-pt ' + clase + '"></i>' + nombre + '</th>' +
+        (st ? '<td>' + n1(st.prom) + '</td><td>' + n0(st.min) + '</td><td>' + n0(st.max) + '</td><td>' + n0(st.n) + '</td>'
+          : '<td colspan="4" class="ml-sin">Sin medidas</td>') + '</tr>';
+    };
+    var legal = [];
+    if (sc && sc.n) legal.push('choritos <b>' + Math.round(sc.bajo * 100 / sc.n) + ' %</b> (&lt; ' + TALLA_LEGAL.C + ' mm)');
+    if (sk && sk.n) legal.push('cholgas <b>' + Math.round(sk.bajo * 100 / sk.n) + ' %</b> (&lt; ' + TALLA_LEGAL.K + ' mm)');
+    // Experimental: título con insignia ámbar; el texto accesible sigue siendo "Conteo automático (experimental)"
+    var cab = asistido ? ico('check', 'ch') + titulo
+      : ico('ia', 'ch') + 'Conteo automático <em class="ml-exp" aria-hidden="true">Experimental</em>';
+    return '<section class="caja-ml' + (asistido ? '' : ' exp') + '" aria-label="' + titulo + '">' +
+      '<div class="ml-cab"><span>' + cab + '</span><small>' + esc(n0(tot)) + (asistido ? ' individuos marcados' : ' individuos detectados') + '</small></div>' +
+      '<div class="tres dos compacto">' +
+        '<div><small><i class="ml-pt c"></i>Choritos</small><b>' + n0(ch) + '</b><em>' + pctCh + ' % del total</em></div>' +
+        '<div><small><i class="ml-pt k"></i>Cholgas</small><b>' + n0(co) + '</b><em>' + pctCo + ' % del total</em></div>' +
+      '</div>' +
+      '<div class="ml-barra" role="img" aria-label="' + pctCh + ' % choritos y ' + pctCo + ' % cholgas"><i style="width:' + pctCh + '%"></i></div>' +
+      (sc || sk
+        ? '<table class="ml-cal"><caption>Calibre por especie (mm)</caption><thead><tr><th></th><th>Promedio</th><th>Mín.</th><th>Máx.</th><th>Medidos</th></tr></thead><tbody>' +
+            fila('Choritos', 'c', sc) + fila('Cholgas', 'k', sk) + '</tbody></table>' +
+            (legal.length ? '<p class="ml-legal">Bajo talla mínima legal: ' + legal.join(' · ') + '</p>' : '')
+        : '<p class="ml-nota">Sin calibre: la foto no traía el cuadrado de referencia de 40 mm.</p>') +
+      (dets.some(function (d) { return d.mm != null; })
+        ? '<div class="ml-hist"><small>Distribución de calibres</small><div class="grafico bajo"><canvas id="g-calibres" role="img" aria-label="Histograma de calibres por rangos de 5 mm, choritos y cholgas"></canvas></div></div>' : '') +
+      (ml.editado && !asistido ? '<p class="ml-aviso">' + ico('lapiz', 'ch') + '<span>El operario corrigió el conteo automático' +
+        (agregadas ? ' y agregó <b>' + n0(agregadas) + '</b> ' + (agregadas === 1 ? 'individuo' : 'individuos') + ' a mano' : '') + '.</span></p>' : '') +
+      '<p class="ml-ver">' + (asistido ? 'Marcado por el operario · ' : '') + 'Modelo ' + esc(ml.version || 'sin versión') + '</p>' +
+    '</section>';
+  }
+  // Histograma de calibres del detalle: rangos de 5 mm de 30 a 95; "<30" y "≥95" solo si hay individuos fuera
+  function dibujarHistograma(m, animar) {
+    if (!$('g-calibres')) return;
+    var medidas = m.detecciones.filter(function (d) { return d.mm != null; });
+    var bajo = medidas.some(function (d) { return d.mm < 30; }), alto = medidas.some(function (d) { return d.mm >= 95; });
+    var etiquetas = [], i;
+    if (bajo) etiquetas.push('<30');
+    for (i = 30; i < 95; i += 5) etiquetas.push(i + '–' + (i + 5));
+    if (alto) etiquetas.push('≥95');
+    var cuenta = function (esp) {
+      var c = etiquetas.map(function () { return 0; });
+      medidas.forEach(function (d) {
+        if (d.e !== esp) return;
+        var k = d.mm < 30 ? 0 : d.mm >= 95 ? etiquetas.length - 1 : Math.floor((d.mm - 30) / 5) + (bajo ? 1 : 0);
+        c[k]++;
+      });
+      return c;
+    };
+    grafico('g-calibres', { type: 'bar', data: { labels: etiquetas, datasets: [
+      { label: 'Choritos', data: cuenta('C'), backgroundColor: '#0F766E', borderRadius: 4, maxBarThickness: 22 },
+      { label: 'Cholgas', data: cuenta('K'), backgroundColor: '#C76C05', borderRadius: 4, maxBarThickness: 22 }
+    ] }, options: { animation: animar ? undefined : false,
+      plugins: { legend: { position: 'top', align: 'end' }, tooltip: { mode: 'index', intersect: false, callbacks: { title: function (it) { return it[0].label + ' mm'; } } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true }, title: { display: true, text: 'Largo (mm)' } },
+        y: { beginAtZero: true, ticks: { precision: 0 }, border: { display: false }, title: { display: true, text: 'Individuos' } } } } }, true);
+  }
+  // Recuadros del modelo sobre la foto (fase ML). x, y, w, h vienen en escala 0-1000 respecto de la foto completa.
+  // modo 'cover' = la foto llena su marco y se recorta (detalle); 'contain' = se ve entera (visor "Ampliar").
+  var verDetecciones = false;
+  var COLOR_DET = { C: '#0F766E', K: '#C76C05' };
+  function dibujarRecuadros(lienzo, img, dets, modo) {
+    var W = img.clientWidth, H = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
+    var ctx = lienzo.getContext && lienzo.getContext('2d');
+    if (!ctx || !W || !H || !nw || !nh) return;
+    var r = window.devicePixelRatio || 1;
+    lienzo.width = Math.round(W * r); lienzo.height = Math.round(H * r);
+    lienzo.style.width = W + 'px'; lienzo.style.height = H + 'px';
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // Escala y desplazamiento de la parte visible de la foto dentro del elemento
+    var esc_ = modo === 'cover' ? Math.max(W / nw, H / nh) : Math.min(W / nw, H / nh);
+    var vw = nw * esc_, vh = nh * esc_, ox = (W - vw) / 2, oy = (H - vh) / 2;
+    var grosor = Math.max(1.5, Math.min(3, vw / 400));
+    dets.forEach(function (d) {
+      var x = ox + d.x / 1000 * vw, y = oy + d.y / 1000 * vh, w = d.w / 1000 * vw, h = d.h / 1000 * vh;
+      ctx.lineWidth = grosor;
+      ctx.strokeStyle = COLOR_DET[d.e] || '#fff';
+      ctx.setLineDash(d.o === 'O' ? [5, 4] : []);
+      ctx.strokeRect(x, y, w, h);
+    });
+  }
+  function pintarLienzo(lienzo, img, dets, modo, ver) {
+    if (!lienzo || !img) return;
+    if (!ver) { lienzo.style.display = 'none'; return; }
+    lienzo.style.display = 'block';
+    if (img.complete && img.naturalWidth) dibujarRecuadros(lienzo, img, dets, modo);
+    else img.addEventListener('load', function () { dibujarRecuadros(lienzo, img, dets, modo); }, { once: true });
+  }
+  function pintarDetecciones() {
+    var m = porId[detalleId]; if (!m) return;
+    var b = document.querySelector('#drawer .foto-detalle');
+    if (b) {
+      b.classList.toggle('con-det', verDetecciones && m.detecciones.length > 0);
+      pintarLienzo(b.querySelector('.det-lienzo'), b.querySelector('img'), m.detecciones, 'cover', verDetecciones);
+    }
+    var v = $('visor');
+    if (v && !v.classList.contains('oculto')) pintarLienzo(v.querySelector('.det-lienzo'), v.querySelector('img'), m.detecciones, 'contain', verDetecciones);
+  }
+  window.addEventListener('resize', function () { if (detalleId) { clearTimeout(pintarDetecciones.t); pintarDetecciones.t = setTimeout(pintarDetecciones, 120); } });
   var focoPrevio = null;
   function abrirDetalle(id) {
     if (!porId[id]) return;
@@ -1865,7 +2058,7 @@
     $('drawer').classList.remove('abierto'); $('drawer').setAttribute('aria-hidden', 'true');
     $('modal-met').classList.remove('atras');
     if (!metricaAbierta) $('velo').classList.remove('visible');
-    setTimeout(function () { if (!detalleId) { quitarMiniMapa(); $('drawer').innerHTML = ''; } }, 220);
+    setTimeout(function () { if (!detalleId) { quitarMiniMapa(); if (graficos['g-calibres']) { graficos['g-calibres'].destroy(); delete graficos['g-calibres']; } $('drawer').innerHTML = ''; } }, 220);
     if (focoPrevio && document.body.contains(focoPrevio)) { try { focoPrevio.focus(); } catch (e) { /* sin foco previo */ } }
     focoPrevio = null;
     if (montada) VISTAS[vista].actualizar();
@@ -1922,7 +2115,9 @@
         '<small style="margin-top:4px">Tren ' + esc(m.tren) + (NOMBRE_TREN[m.tren] ? ' · ' + esc(NOMBRE_TREN[m.tren]) : '') + ' · Línea ' + pad2(m.linea) + ' · ' + esc(hace(m.registradaEn)) + '</small></div>' +
         '<button class="btn btn-secundario btn-icono" id="cerrar-detalle" aria-label="Cerrar detalle">' + ico('cerrar') + '</button></header>' +
       '<div class="drawer-cuerpo det-2col"><div class="det-col">' +
-        (fotoDe(m) ? '<button class="foto-detalle" data-accion="ampliar-foto" aria-label="Ampliar fotografía de la muestra"><img alt="Fotografía de la muestra" src="' + esc(fotoDe(m)) + '"><span class="lupa">' + ico('ampliar', 'ch') + 'Ampliar</span></button>'
+        (fotoDe(m) ? '<div class="foto-envoltura"><button class="foto-detalle' + (verDetecciones && m.detecciones.length ? ' con-det' : '') + '" data-accion="ampliar-foto" aria-label="Ampliar fotografía de la muestra"><img alt="Fotografía de la muestra" src="' + esc(fotoDe(m)) + '">' +
+            (m.detecciones.length ? '<canvas class="det-lienzo" aria-hidden="true"></canvas>' : '') + '<span class="lupa">' + ico('ampliar', 'ch') + 'Ampliar</span></button>' +
+            (m.detecciones.length ? '<button class="ver-det" data-accion="ver-detecciones" aria-pressed="' + verDetecciones + '">' + ico('enfocar', 'ch') + 'Ver detecciones</button>' : '') + '</div>'
           : m.tieneFoto && fotos[m.id] === undefined ? '<div class="sin-foto cargando-foto" role="status">' + ico('imagen', 'gr') + 'Cargando fotografía…</div>'
           : '<div class="sin-foto">' + ico('imagen', 'gr') + 'Sin fotografía disponible</div>') +
         (m.estado === 'PENDIENTE'
@@ -1937,7 +2132,7 @@
         '<div class="desvio-caja"><div class="dc-cab"><span>Desvío de densidad vs. estándar (' + DENSIDAD_ESTANDAR + ' ind/m)</span>' +
           '<span class="chip ' + (fuera ? 'peligro' : 'ok') + '" id="ed-desvio">' + signo(dv) + ' %' + (fuera ? ' · fuera de ±20 %' : ' · dentro de rango') + '</span></div>' +
           '<div class="medidor" role="img" id="ed-medidor" aria-label="Desvío ' + signo(dv) + ' por ciento"><i id="ed-marca" style="left:' + pos + '%"></i></div>' +
-          '<div class="medidor-escala"><span>−50 %</span><span>−20 %</span><span>0</span><span>+20 %</span><span>+50 %</span></div></div></div><div class="det-col">' +
+          '<div class="medidor-escala"><span>−50 %</span><span>−20 %</span><span>0</span><span>+20 %</span><span>+50 %</span></div></div>' + conteoMlHtml(m) + '</div><div class="det-col">' +
         '<dl class="ficha">' +
           '<div><dt>Operario</dt><dd>' + esc(m.operador) + '</dd></div><div><dt>Registrada</dt><dd>' + esc(fecha(m.registradaEn)) + '</dd></div>' +
         '</dl>' +
@@ -1971,6 +2166,8 @@
     quitarMiniMapa();
     dr.innerHTML = html;
     dibujarMiniMapa(m);
+    dibujarHistograma(m, nuevo);
+    pintarDetecciones();
     if ($('comentario')) $('comentario').value = previoComentario;
     if (dr.querySelector('.drawer-cuerpo')) dr.querySelector('.drawer-cuerpo').scrollTop = scroll;
     if (eraNueva && !$('panel-campana').classList.contains('oculto')) dibujarCampana();
@@ -2045,8 +2242,9 @@
   function abrirVisor() {
     var m = porId[detalleId]; if (!m || !fotoDe(m)) return;
     var v = $('visor');
-    v.innerHTML = '<img alt="Fotografía ampliada de ' + esc(m.codigo) + '" src="' + esc(fotoDe(m)) + '"><button class="btn btn-icono" id="cerrar-visor" aria-label="Cerrar fotografía">' + ico('cerrar') + '</button>';
+    v.innerHTML = '<div class="visor-marco"><img alt="Fotografía ampliada de ' + esc(m.codigo) + '" src="' + esc(fotoDe(m)) + '">' + (m.detecciones.length ? '<canvas class="det-lienzo" aria-hidden="true"></canvas>' : '') + '</div><button class="btn btn-icono" id="cerrar-visor" aria-label="Cerrar fotografía">' + ico('cerrar') + '</button>';
     v.classList.remove('oculto');
+    pintarDetecciones();
     $('cerrar-visor').focus();
   }
   function cerrarVisor() {
@@ -3019,6 +3217,7 @@
     'dashboard-centro': function (t) { dash.centro = t.dataset.centro; irA('dashboard'); },
     'ver-linea': function (t) { var m = porId[t.dataset.id]; if (!m) return; seleccionarNodo(m.centroId, m.tren, m.linea); cerrarDetalle(); irA('historial'); },
     'ampliar-foto': abrirVisor,
+    'ver-detecciones': function (t) { verDetecciones = !verDetecciones; t.setAttribute('aria-pressed', String(verDetecciones)); pintarDetecciones(); },
     'abrir-demo': function () { cerrarDesplegables(); demoAbierto = true; irA('datos'); setTimeout(function () { var d = $('demo'); if (d) { d.open = true; d.scrollIntoView({ behavior: REDUCIR_MOVIMIENTO ? 'auto' : 'smooth', block: 'center' }); d.querySelector('summary').focus(); } }, 60); },
     'dash-periodo': function (t) { dash.dias = Number(t.dataset.dias); var b = t.parentNode.querySelectorAll('button'); for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', String(b[i] === t)); VISTAS.dashboard.actualizar(); },
     'datos-pestana': function (t) { datosPestana = t.dataset.pestana; montar(); var b = $('tab-' + datosPestana); if (b) b.focus(); },
