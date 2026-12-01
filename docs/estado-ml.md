@@ -242,5 +242,9 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   1–3 recuadros que tomaban 2 conchas, 0–3 conchas sin recuadro y 2 fotos sin cuadrado detectado.
 - M102 fotos 17–19 saltadas (primer plano, recuadros inservibles). **M103 completa (26 fotos)**: ~50–53 conchas
   visibles por foto, 3–4 cholgas (en algunas fotos una cholga queda tapada). Total Ramón: **64 de 89** entregadas.
-- Pendiente del etiquetado: M104 (10), M105 (12) y las 75 de Jesús.
+- **2026-12-01 · Ramón completo:** M104 (10 fotos, ~62 conchas, **2 cholgas**) y M105 (12 fotos, ~65 conchas,
+  **3 cholgas**) entregadas. Proyecto "Choritos RO": **86 fotos etiquetadas + 3 saltadas**, 3918 choritos,
+  290 cholgas y 86 referencias. Export COCO en el PC de Lucas: `C:\MusselApp-fotos\etiquetas_RO_coco.json`
+  (falta subirlo a Drive `dataset_v1/etiquetas/`; el conector de Drive no sube archivos de ese tamaño).
+- Pendiente del etiquetado: las 75 de Jesús (proyecto "Choritos JC", solo choritos, sin referencia).
 
