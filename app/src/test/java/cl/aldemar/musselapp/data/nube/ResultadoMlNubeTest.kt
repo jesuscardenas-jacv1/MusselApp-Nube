@@ -1,8 +1,14 @@
 package cl.aldemar.musselapp.data.nube
 
+import cl.aldemar.musselapp.data.local.entidad.DeteccionEntity
+import cl.aldemar.musselapp.data.local.entidad.MuestraEntity
+import cl.aldemar.musselapp.data.local.entidad.OrigenDeteccion
+import cl.aldemar.musselapp.data.ml.Especie
+import cl.aldemar.musselapp.data.model.EstadoMuestra
 import cl.aldemar.musselapp.data.nube.ResultadoMlNube.DeteccionNube
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -62,5 +68,34 @@ class ResultadoMlNubeTest {
         val datos = mapOf("observacion" to "x", "ml" to mapOf("total" to 3), "detecciones" to emptyList<Any>(), "estado" to "PENDIENTE")
         assertEquals(mapOf("observacion" to "x"), ProteccionDictamen.filtrar(datos, estadoRemoto = "VALIDADO"))
         assertEquals(datos, ProteccionDictamen.filtrar(datos, estadoRemoto = "PENDIENTE"))
+    }
+
+    private fun muestra(mlTotal: Int?) = MuestraEntity(
+        id = 7, lineaId = 1, operadorRut = "111111111", profundidadM = 3, tallaMm = 55, conteoIndM = 300,
+        observacion = "", estado = EstadoMuestra.PENDIENTE, registradaEn = 0, sincronizada = false, fotoRuta = null,
+        mlModeloVersion = "model_v2", mlTotal = mlTotal, mlChoritos = 2, mlCholgas = 1, mlMmPorPx = 0.123456, mlEditado = true,
+    )
+
+    private fun local(especie: Especie, origen: OrigenDeteccion = OrigenDeteccion.MODELO, eliminada: Boolean = false) = DeteccionEntity(
+        muestraId = 7, especie = especie, especieModelo = especie.takeIf { origen == OrigenDeteccion.MODELO },
+        confianza = 0.9f.takeIf { origen == OrigenDeteccion.MODELO }, x = 0.1f, y = 0.2f, ancho = 0.05f, alto = 0.03f,
+        largoMm = 52.4, origen = origen, eliminada = eliminada,
+    )
+
+    @Test fun `una muestra contada a mano no sube ml`() {
+        assertNull(ResultadoMlNube.desdeLocal(muestra(mlTotal = null), listOf(local(Especie.CHORITO))))
+    }
+
+    @Test fun `desde Room sube solo las detecciones vigentes y sin la referencia`() {
+        val campos = ResultadoMlNube.desdeLocal(muestra(mlTotal = 3), listOf(
+            local(Especie.CHORITO), local(Especie.CHORITO, eliminada = true), local(Especie.REFERENCIA),
+            local(Especie.CHOLGA, OrigenDeteccion.OPERARIO), local(Especie.CHORITO),
+        ))!!
+        val ml = ml(campos); val d = detecciones(campos)
+        assertEquals(3, ml["total"]); assertEquals(2, ml["choritos"]); assertEquals(1, ml["cholgas"])
+        assertEquals("model_v2", ml["version"]); assertEquals(true, ml["editado"]); assertEquals(0.1235, ml["mmPorPx"])
+        assertEquals(listOf("C", "K", "C"), d.map { it["e"] })
+        assertEquals("O", d[1]["o"]); assertFalse(d[1].containsKey("p"))
+        assertEquals(mapOf("e" to "C", "p" to 0.9, "x" to 100, "y" to 200, "w" to 50, "h" to 30, "mm" to 52, "o" to "M"), d[0])
     }
 }
