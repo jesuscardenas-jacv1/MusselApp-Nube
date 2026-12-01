@@ -458,3 +458,6 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Para conversar en el grupo:** al mover la cinta del tramo cambian los campos de choritos y cholgas. Es correcto
   (son ind/m = conteo de la foto ÷ tramo, igual que el conteo asistido de v1.3.2), pero confunde porque el formulario no
   muestra el total contado. Idea: texto bajo el campo, p. ej. "52 choritos en 55 cm → 95 ind/m". No implementado.
+  Opciones: (1) dejarlo y mostrar la cuenta bajo el campo; (2) no recalcular y avisar que el conteo quedó con otro
+  tramo; (3) pedir el tramo antes de contar y bloquearlo después. **Ramón prefiere la 3**; se decide con el grupo. El
+  recálculo viene de `b1e1126` (conteo asistido, #58) y `2c1ac44` (conteo automático, #60). No implementado.
