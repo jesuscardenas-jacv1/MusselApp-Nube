@@ -4,7 +4,7 @@
 > Al terminar una sesión de trabajo, **agrega una entrada al final** (fecha, quién, qué hiciste, qué quedó pendiente)
 > y actualiza las tablas si cambió algo. El plan completo está en [`plan-fase-final.md`](plan-fase-final.md).
 
-**Última actualización:** 2026-11-30 (Lucas)
+**Última actualización:** 2026-12-01 (Ramón)
 
 ## Novedades (léelas antes de empezar)
 
@@ -13,6 +13,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 
 | Para | Qué cambió | Qué hacer |
 |---|---|---|
+| **Lucas** | **Paso 6 hecho** en `feature/ml-revision` (sale de `feature/ml-app`, PR cuando se acepte el #59). Al confirmar una muestra con conteo automático, `RoomMuestraRepository.agregarMuestra(muestra, conteoMl)` guarda en **una transacción** la muestra (con `ml_*`), y sus detecciones (`origen` MODELO/OPERARIO, quitadas con `eliminada = true`) **antes** de lanzar la subida | En `NubeSync`: leer `deteccionDao().deMuestra(id)` y las columnas `ml_*`; `ml_editado` ya viene calculado. Sin conteo automático todo queda igual que antes |
 | **Lucas** | **Pasos 4 y 5 hechos** en `feature/ml-app` (aún sin PR): `DeteccionEntity` / `DeteccionDao` (`deMuestra`, `reemplazar`, `borrarDeMuestra`), columnas `ml_*` en `MuestraEntity` y Room v8. Detalle en la bitácora (§6) | Para la subida en `NubeSync`: las vigentes son `eliminada = false` y `especie != REFERENCIA`; `origen = OPERARIO` → `agregadaPorOperario` |
 | **Todos** | `BuildConfig.CONTEO_ML` existe (true en debug, false en release). Ojo: el APK de GitHub Releases se compila en **debug**, así que ahí quedaría **encendido** | Decidir antes de publicar la v2.0.0 |
 | **Todos** | **Protocolo de fotos nuevo** (`instrucciones-ml/equipo.md` §3): luz difusa **desde los dos costados**, nunca solo la del techo; fondo blanco o blanco hueso mate; ninguna concha cortada en el borde; escurrir las mojadas. Imita el montaje que propuso el profesor para Aldemar. También hay una tabla para distinguir chorito y cholga y cuándo usar `duda` | Leer §3 **antes de sacar fotos**. Los PDF de instrucciones que se enviaron antes tienen el protocolo antiguo |
@@ -47,12 +48,12 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | Paso | Qué | Quién | Estado |
 |---|---|---|---|
 | 0 | Respaldo de Firestore | Lucas | Script listo; falta que Lucas genere la clave y lo ejecute |
-| 1–2 | Fotos y etiquetado | Los 3 | En `crudas/`: Jesús 75 (M001–M035_JC, solo choritos, sin referencia) y Ramón 89 (M100–M105_RO, **con referencia**, algunas cholgas). Todas pre-etiquetadas. Falta: corregir en Label Studio, planilla de Ramón y más cholgas. Lucas: pendiente |
+| 1–2 | Fotos y etiquetado | Los 3 | En `crudas/`: Jesús 75 (M001–M035_JC, solo choritos, sin referencia) y Ramón 89 (M100–M105_RO, **con referencia**, algunas cholgas). Todas pre-etiquetadas. **Planilla de Ramón llena (1-dic): 281 choritos y 33 cholgas.** Falta: corregir en Label Studio y más cholgas. Lucas: pendiente |
 | 3 | Split sin fuga + notebook | Lucas | Listo y probado con datos sintéticos. Falta correrlo con fotos reales |
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
-| 4 | Detector simulado + `CONTEO_ML` | Ramón | **Hecho** en `feature/ml-app` (5 pruebas unitarias). Falta PR |
-| 5 | Room 7 → 8 | Ramón | **Hecho** en `feature/ml-app`. Pruebas instrumentadas compilan; las corre el CI. Falta PR |
-| 6 | Pantalla de revisión | Ramón | Sin empezar |
+| 4 | Detector simulado + `CONTEO_ML` | Ramón | **Hecho** en `feature/ml-app` (5 pruebas unitarias). PR #59 en revisión |
+| 5 | Room 7 → 8 | Ramón | **Hecho** en `feature/ml-app`. Pruebas instrumentadas compilan; las corre el CI. PR #59 en revisión |
+| 6 | Pantalla de revisión | Ramón | **Hecho** en `feature/ml-revision` (20 pruebas unitarias nuevas: 255 en verde). Prueba de interfaz compilada, sin correr (sin emulador). Falta PR (después del #59) |
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
@@ -274,3 +275,29 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   3–4 cholgas; varias conchas tapadas). Total Ramón: **55 de 89** entregadas.
 - Pendiente del etiquetado: M103 fotos 18–26, M104 (10), M105 (12) y las 75 de Jesús.
 
+### 2026-12-01 · Ramón
+- **Planilla `planilla_fotos` llena** para M100–M105 (conteo a mano marcando cada concha sobre una foto):
+  M100 26+3, M101 22+4, M102 51+4, **M103 58+8**, M104 61+7, M105 63+7 (choritos + cholgas; 281 + 33 en total).
+  Ojo Lucas: en M103 hay **8 cholgas**; la bitácora del 30-nov dice 3–4 en las fotos 1–17, puede que algunas hayan
+  quedado como chorito. En M103 hay 4 choritos casi tapados (solo se ve un borde).
+- **Paso 6 hecho** en la rama nueva `feature/ml-revision` (sale de `feature/ml-app`, porque necesita Room v8):
+  - `data/ml/RevisionConteo.kt` (Kotlin puro): detecciones en revisión, tocar = chorito → cholga → quitar, mantener
+    presionado = agregar de la especie elegida (tamaño típico de las detectadas), deshacer, totales, por metro (las
+    cholgas pueden ser 0) y avisos ("Revisa el conteo" con confianza promedio < 0,55 o sin referencia; foto inclinada;
+    foto borrosa). Las del modelo que se quitan quedan con `eliminada = true`; las agregadas a mano y luego quitadas se borran.
+  - `data/ml/AnalisisFoto.kt`: corre el detector en `Dispatchers.Default`, mm por píxel con la referencia más segura,
+    largo de cada concha con `Calibre.largoMm` (recorte en luminancia) y `Calibre.esBorrosa` sobre la foto.
+  - `ui/muestra/ConteoAutomaticoSobreFoto.kt`: pantalla "Conteo automático (experimental)" con zoom, recuadros y puntos
+    (chorito `#0F766E`, cholga `#C76C05`, referencia azul sin contar), chips "Agregar: Chorito | Cholga", resumen
+    "N choritos · M cholgas" y "Usar el conteo", que llena **choritos y cholgas** por metro con el tramo.
+    Es un archivo aparte de `ConteoSobreFoto` para que el conteo manual quede intacto.
+  - Vista previa: botón "Contar automáticamente (experimental)" solo si `CONTEO_ML` y hay foto (el `NavHost` pasa el
+    detector; con el interruptor apagado pasa `null` y la pantalla queda como en la v1.3.2). Si después se escribe el
+    conteo a mano o se usa el conteo con marcas, el automático se descarta; si cambia el tramo, se recalcula; si cambia
+    la foto, se borra.
+  - Guardado: `BorradorMuestra.conteoMl` → `MuestraRepository.agregarMuestra(muestra, conteoMl)`; en Room, muestra +
+    `ml_*` + detecciones en una sola transacción. Sin conteo automático se llama al `agregarMuestra(muestra)` de siempre.
+  - Pruebas: `RevisionConteoTest` (14), `AnalisisFotoTest` (4), 2 nuevas en `BorradorConfirmarTest`; 255 unitarias en
+    verde. `ConteoAutomaticoUiTest` (5) compila, pero no se corrió: no hay emulador y no se usan teléfonos personales.
+- Pendiente: probar la pantalla en un emulador o teléfono de pruebas; PR de `feature/ml-revision` cuando se acepte el
+  #59; paso 10 (`DetectorLiteRt`).
