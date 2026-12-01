@@ -232,7 +232,7 @@ internal fun RevisionSobreImagen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                "${revision.choritos} choritos · ${revision.cholgas} cholgas",
+                resumenConteo(revision.choritos, revision.cholgas),
                 color = Paleta.Texto,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag(ETIQUETA_RESUMEN_ML),
@@ -289,6 +289,10 @@ internal fun RevisionSobreImagen(
         }
     }
 }
+
+/** "52 choritos · 1 cholga": cada especie en singular o plural según la cantidad. */
+internal fun resumenConteo(choritos: Int, cholgas: Int): String =
+    "$choritos ${if (choritos == 1) "chorito" else "choritos"} · $cholgas ${if (cholgas == 1) "cholga" else "cholgas"}"
 
 /** Etiquetas para las pruebas de interfaz. */
 internal const val ETIQUETA_LIENZO_ML = "lienzo-conteo-ml"

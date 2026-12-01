@@ -76,25 +76,25 @@ class ConteoAutomaticoUiTest {
     fun alAbrir_muestraElResumenYElTituloExperimental() {
         abrir(tramoCm = 50)
         compose.onNodeWithText("Conteo automático (experimental)").assertExists()
-        resumen("2 choritos · 1 cholgas")
+        resumen("2 choritos · 1 cholga")
     }
 
     @Test
     fun tocar_cambiaLaEspecieYLuegoQuita() {
         abrir(tramoCm = 50)
         compose.onNodeWithTag(ETIQUETA_LIENZO_ML).performTouchInput { click(percentOffset(0.3f, 0.5f)) }
-        resumen("1 choritos · 2 cholgas")
+        resumen("1 chorito · 2 cholgas")
         compose.onNodeWithTag(ETIQUETA_LIENZO_ML).performTouchInput { click(percentOffset(0.3f, 0.5f)) }
-        resumen("1 choritos · 1 cholgas")
+        resumen("1 chorito · 1 cholga")
         compose.onNodeWithText("Deshacer").performClick()
-        resumen("1 choritos · 2 cholgas")
+        resumen("1 chorito · 2 cholgas")
     }
 
     @Test
     fun mantenerPresionado_agregaDeLaEspecieElegida() {
         abrir(tramoCm = 50)
         compose.onNodeWithTag(ETIQUETA_LIENZO_ML).performTouchInput { longClick(percentOffset(0.5f, 0.2f)) }
-        resumen("3 choritos · 1 cholgas")
+        resumen("3 choritos · 1 cholga")
         compose.onNodeWithText("Cholga").performClick()
         compose.onNodeWithTag(ETIQUETA_LIENZO_ML).performTouchInput { longClick(percentOffset(0.2f, 0.85f)) }
         resumen("3 choritos · 2 cholgas")

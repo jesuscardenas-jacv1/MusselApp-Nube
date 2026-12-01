@@ -394,5 +394,5 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   densas (M103, M104) faltan 12–18 conchas (parte están tapadas: al etiquetar se veían ~50–53 y ~62). **Para Lucas:**
   probar el teselado con estas mismas fotos antes de decidirlo el mié 2.
 - Pendiente: validar la talla con regla (10 conchas de una bandeja con foto) antes de mostrarla en la demo; PR del
-  paso 10; "1 cholgas" debería decir "1 cholga". **Para Lucas:** la talla media por especie no tiene columna en Room;
+  paso 10 (abierto como borrador). Corregido: el resumen ya dice "1 cholga" / "1 chorito". **Para Lucas:** la talla media por especie no tiene columna en Room;
   `NubeSync` puede calcular `tallaChoritoMm` y `tallaCholgaMm` con el `largoMm` de las detecciones vigentes.
