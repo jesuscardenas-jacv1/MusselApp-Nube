@@ -8,7 +8,9 @@
 
 ## Plan final: presentación adelantada al miércoles 2 en Camanchaca (leer primero)
 
-**Estado (martes 1, noche):** model_v2 listo, portal fusionado (#61), PR #60, #62 y #63 abiertos y en verde.
+**Estado (martes 1, noche):** model_v2 listo y **todo fusionado en `feature/ml-conteo`**: portal (#61), revisión (#60), subida a la nube (#62) y modelo (#63). 267 pruebas en verde y CI (unitarias e instrumentadas) en verde.
+
+**Bloqueante para la demo en vivo:** las reglas publicadas en Firestore (v2, #50) **no aceptan `ml` ni `detecciones`** y rechazan la muestra entera; el portal en línea es el de `main`, sin la tarjeta de ML. Hay que publicar reglas y Hosting desde `feature/ml-conteo` (con el OK de los tres; rollback: `git show c8a1d3e:firestore.rules`) o presentar el portal local con el emulador.
 APK de demo: [release model-v2](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2).
 
 | Quién | Hoy martes 1 (noche) | Mañana miércoles 2 (antes de presentar) |
@@ -461,3 +463,10 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   Opciones: (1) dejarlo y mostrar la cuenta bajo el campo; (2) no recalcular y avisar que el conteo quedó con otro
   tramo; (3) pedir el tramo antes de contar y bloquearlo después. **Ramón prefiere la 3**; se decide con el grupo. El
   recálculo viene de `b1e1126` (conteo asistido, #58) y `2c1ac44` (conteo automático, #60). No implementado.
+
+### 2026-12-01 (noche) · Lucas
+
+- Jesús fusionó #60 y #62. El #63 había quedado en conflicto con la base: se fusionó `feature/ml-conteo` en `feature/ml-modelo` (sin choques), 267 pruebas en verde en local y CI en verde; se marcó listo y se fusionó (Ramón no podía).
+- Guion de la demo (`guion-demo-ml.md`) y lámina de métricas (fuera del repo, por WhatsApp).
+- **Sorpresa:** las reglas publicadas rechazan las muestras con `ml`/`detecciones` (`hasOnly(camposDelTelefono())`) y el Hosting es el portal de `main`. Pendiente decidir: publicar desde la rama o portal local.
+- Pendiente: medir el tiempo en el teléfono; teselado para bandejas densas no está hecho (repartir las conchas en la demo).
