@@ -246,5 +246,12 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   **3 cholgas**) entregadas. Proyecto "Choritos RO": **86 fotos etiquetadas + 3 saltadas**, 3918 choritos,
   290 cholgas y 86 referencias. Export COCO en el PC de Lucas: `C:\MusselApp-fotos\etiquetas_RO_coco.json`
   (falta subirlo a Drive `dataset_v1/etiquetas/`; el conector de Drive no sube archivos de ese tamaño).
-- Pendiente del etiquetado: las 75 de Jesús (proyecto "Choritos JC", solo choritos, sin referencia).
+- **Jesús (75 fotos):** limpieza automática de las pre-etiquetas (se quita el recuadro de menor puntaje cuando dos
+  se solapan > 60 %). Entregadas las **46 fotos espaciadas (≤ 40 conchas)**; las **29 densas** (60–85 conchas en paño
+  arrugado) se saltaron: corregirlas a mano no cabía en el plazo y con errores ensucian el entrenamiento.
+- **Entrenamiento model_v1 (1-dic, PC de Lucas, GTX 1650 4 GB):** Colab sin GPU (cuota gratis agotada), así que se
+  entrenó local (torch 2.14.1+cu130 en `venv-train`). Dataset: 132 fotos / 5538 recuadros, separado por bandeja:
+  train 93 · valid 18 (M100, M012, M013, M017) · test 21 (M101, M104, M007, M014, M023), con cholgas y referencia en
+  valid y test. RF-DETR Nano desde pesos COCO, 40 épocas, batch 2 × 4. ~1 min por época.
+  Archivos en `C:\MusselApp-fotos\` (dataset/, entreno_v1/, export_v1/, scripts *_v1.py).
 
