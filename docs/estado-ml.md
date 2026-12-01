@@ -13,8 +13,8 @@
 
 | Quién | Hoy martes 1 | Miércoles 2 | Jueves 3 (antes de presentar) |
 |---|---|---|---|
-| **Ramón** (camino crítico) | Fusionar el PR #59 (CI en verde). Cambiar el detector simulado por el TFLite real con `model_v1` ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1)) | Pantalla de revisión: corregir especie, agregar y quitar. Medir tiempo en el teléfono (≤ 1,5 s). PR | APK de demo instalado en el teléfono de prueba |
-| **Jesús** | Abrir el PR de `feature/ml-portal` → `feature/ml-conteo` y probarlo con `npm run cargar` en el emulador | Presentación y guion de demo (5 min): título "Conteo automático (experimental)", métricas de `model_v1` | Ensayo de la demo con los tres |
+| **Ramón** (camino crítico) | Fusionar el PR #59 (CI en verde). Cambiar el detector simulado por el TFLite real con **`model_v2`** ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2)) | Pantalla de revisión: corregir especie, agregar y quitar. Medir tiempo en el teléfono (≤ 1,5 s). PR | APK de demo instalado en el teléfono de prueba |
+| **Jesús** | Abrir el PR de `feature/ml-portal` → `feature/ml-conteo` y probarlo con `npm run cargar` en el emulador | Presentación y guion de demo (5 min): título "Conteo automático (experimental)", métricas de `model_v2` | Ensayo de la demo con los tres |
 | **Lucas** | `model_v2` (cholgas) y revisar el PR #59 | NubeSync sube `ml` y `detecciones` (con Room v8 del #59) y pruebas de reglas | Lista `prueba-final-ml.md` (bloques A–E); respaldo de Firestore antes de publicar |
 
 **Plan B si el TFLite no entra a tiempo en la app:** `CONTEO_ML = false` (la app queda como la v1.3.2) y el conteo con ML
@@ -40,8 +40,9 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
-| **Todos** | **El modelo no va en git (1-dic):** `app/src/main/assets/ml/*.tflite` está en `.gitignore` (30 MB). Para compilar con el conteo real hay que bajarlo: `gh release download model-v1 -R lucsaldivia-ux/MusselApp-ML -D app/src/main/assets/ml`. Sin el archivo la app compila igual y la Vista previa no muestra el botón de conteo automático | Bajarlo antes de armar el APK de demo. Lucas: cuando haya `model_v2`, cambia `archivo` y `version` en `modelo.json` (la app lee el nombre del modelo desde ahí) |
-| **Ramón** | **model_v1 listo (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
+| **Todos** | **El modelo no va en git (1-dic):** `app/src/main/assets/ml/*.tflite` está en `.gitignore` (30 MB). Para compilar con el conteo real hay que bajarlo: `gh release download model-v2 -R lucsaldivia-ux/MusselApp-ML -D app/src/main/assets/ml`. Sin el archivo la app compila igual y la Vista previa no muestra el botón de conteo automático | Bajarlo antes de armar el APK de demo. Lucas: para un modelo nuevo, cambia `archivo` y `version` en `modelo.json` (la app lee el nombre del modelo desde ahí) |
+| **Ramón** | **PR #62 (Lucas): la subida de `ml` y `detecciones` ya está hecha**, depende de tu #59. Fusiona primero el #59 | Al guardar el conteo, llena en la muestra `ml_total`, `ml_choritos`, `ml_cholgas`, `ml_modelo_version`, `ml_mm_por_px`, `ml_editado` y guarda las detecciones con `deteccionDao().reemplazar(id, …)`. Con eso se sube sola |
+| **Ramón** | **Usar model_v2** ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2)): igual a v1 pero mejor en todo (conteo 6,0 %, chorito 88 %, cholga 15 %). **model_v1 (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
 | **Todos** | **Fotos de Ramón (29-nov):** 89 en `crudas/` como `M100–M105_RO` (6 bandejas, **todas con el cuadrado de 40 mm**, fondo blanco; M102–M105 densas). Pre-etiquetadas en `preetiquetas/tareas_RO.json`. Algunas conchas con **costillas radiales = cholga** (M101–M104): quedaron como chorito y hay que cambiarlas en Label Studio | **Ramón:** llenar la planilla (choritos y cholgas a mano por bandeja). Todos: al etiquetar, revisar especie concha por concha |
 | **Todos** | **Primeras fotos del dataset (28-nov):** 75 de Jesús en `crudas/` como `M001–M035_JC` (solo choritos, sin referencia). **Faltan cholgas** y fotos con el cuadrado de 40 mm. Jesús y Ramón son editores del Drive `MusselApp-ML` | Subir fotos nuevas a `dataset_v1/subidas_lucas/` y avisar. Prioridad: **bandejas de cholgas** con referencia |
 | **Ramón y Jesús** | PR #55 fusionado: `Calibre.kt`, `SalidaRfDetr.kt` y `ResultadoMlNube.kt` ya están en la rama base | `git merge origin/feature/ml-conteo` en tu rama |
@@ -71,10 +72,10 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 5 | Room 7 → 8 | Ramón | **Hecho** en `feature/ml-app`. Pruebas instrumentadas compilan; las corre el CI. PR #59 en revisión |
 | 6 | Pantalla de revisión | Ramón | **Hecho**, PR #60 en revisión (20 pruebas unitarias nuevas). Prueba de interfaz compilada, sin correr (sin emulador) |
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
-| 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
+| 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55) y subida en `NubeSync` (PR #62, espera el #59) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
 | 10 | `DetectorLiteRt` | Ramón | **Funciona en el A33** con `model_v1` (`feature/ml-modelo`, LiteRT 1.4.2): 0,7–0,8 s por conteo (1,2 s el primero). 264 pruebas en verde. Falta PR. Teselado: decidir con Lucas (densas cuentan de menos) |
-| 11 | Portal: tarjeta, histograma y recuadros | Jesús | Avanzado en `feature/ml-portal` (tarjeta, histograma y "Ver detecciones" funcionando con el emulador) |
+| 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Probado en el emulador. Falta el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
 ## 3. Piezas ya hechas que los demás usan (PR #55)
@@ -145,6 +146,26 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Sorpresa 2:** RF-DETR lee las fotos sin aplicar la rotación EXIF, pero Label Studio etiqueta la foto ya girada:
   con fotos verticales del celular las etiquetas quedarían corridas. El notebook ahora endereza cada foto al
   prepararla y avisa si un tamaño no calza. Lo mismo vale para la app (nota en `ramon.md`, paso 10).
+
+### 2026-11-25 · Jesús
+- Rama `feature/ml-portal` creada desde `feature/ml-conteo`.
+- Paso 1: el portal usa el emulador de Firestore (8080) y Auth (9099) solo en `localhost`/`127.0.0.1`. Probado con los
+  datos de Lucas: entra con el supervisor de prueba y muestra las 6.
+- Paso 3: `normalizar()` lee `ml` (por defecto `null`) y `detecciones` (por defecto `[]`). Se descartan detecciones con
+  especie distinta de `C`/`K` o recuadro inválido; `mm` ≤ 0 cuenta como sin medida.
+- Paso 4: tarjeta "Conteo automático" en el detalle (columna de la foto): choritos y cholgas con %, barra de proporción,
+  calibre promedio, mínimo, máximo y cantidad medida por especie (desde `detecciones[].mm`), aviso si `ml.editado` con las
+  agregadas a mano (`o: "O"`) y versión del modelo. Sin `mm` dice que faltó la referencia. Una muestra sin `ml` no cambia.
+- Paso 5: histograma de calibres dentro de la tarjeta (Chart.js, `g-calibres`): rangos de 5 mm de 30 a 95, choritos
+  `#0F766E` y cholgas `#C76C05`. Agrega "<30" y "≥95" solo si hay individuos fuera; no aparece si nada trae `mm`.
+- **Aviso para Lucas:** en `scripts/datos-prueba-emulador/cargar.mjs` (línea 166) `detecciones: b.dets` quedó dentro de
+  un comentario y no se sube; corregido solo en la copia local de Jesús, sin commit.
+- Paso 6: interruptor "Ver detecciones" sobre la foto del detalle y `<canvas>` con los recuadros (chorito verde, cholga
+  ámbar, agregados por el operario con línea punteada). Con `object-fit: cover` se calcula la parte visible de la foto
+  (escala = máx(ancho/anchoNatural, alto/altoNatural) y centrado) antes de dibujar; en "Ampliar" se usa `contain` y la
+  foto se ve entera con los mismos recuadros. Se redibuja al cambiar el tamaño de la ventana. Probado con una foto
+  16:9 en el marco 4:3: los recuadros calzan en ambas vistas, en computador y celular.
+- Pendiente: probarlo en el emulador y abrir el PR hacia `feature/ml-conteo`.
 
 ### 2026-11-25 (después de mediodía) · Lucas
 - Jesús encontró un error en `scripts/datos-prueba-emulador/cargar.mjs`: `detecciones` había quedado dentro de un
@@ -319,6 +340,29 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Publicado como pre-release `model-v1` en MusselApp-ML (INT8 + labels.txt + modelo.json).
 - Pendiente: Ramón integra v1 y mide tiempo en teléfono; más fotos de cholga si hay tiempo (reentrenar toma ~45 min
   en la GTX 1650 del PC de Lucas, script `C:\MusselApp-fotos\entrenar_v1.py`); subir `etiquetas_coco.json` a Drive.
+- **model_v2 (1-dic):** mismo dataset con las 54 fotos de train que tienen cholga repetidas ×4; 20 épocas (~55 min).
+  Test INT8: conteo 6,0 %, recall chorito 88,3 %, confusión 5,5 %, **recall cholga 14,6 %** (v1: 10,4 %), referencia
+  100 %, mAP@50 0,783. Mejor que v1 en todo → publicado como pre-release `model-v2`; **es el que va en la app**.
+  La cholga sigue débil: hacen falta más fotos de cholga (no más repeticiones).
+- Revisado el PR #59 de Ramón (Room v8, `CONTEO_ML`, detector simulado): migración 7→8 solo agrega columnas y tabla,
+  con prueba de `MigrationTestHelper`; `CONTEO_ML = false` en release; CI en verde. Sin observaciones.
+- Revisado el PR #61 de Jesús (portal): sin conflictos, CI verde, JS sin errores de sintaxis. Lo fusiona Jesús.
+- **PR #62 (`feature/ml-sync`, parte de `feature/ml-app`):** `ResultadoMlNube.desdeLocal` + `NubeSync(camposMl)` +
+  una línea en `AppContainer`. Sube `ml`/`detecciones` solo con `CONTEO_ML` y si `ml_total` no es null; sin las
+  detecciones eliminadas ni la referencia. 237 pruebas en verde. Las reglas no cambian; localmente no se pudieron
+  correr porque `firebase-tools` ahora pide Java 21 (este PC tiene 17): las corre el CI.
+
+### 2026-12-01 · Jesús
+
+- `git merge origin/feature/ml-conteo` en `feature/ml-portal` (trae el #59 y la bitácora; sin conflictos: nadie más toca `web-supervisor/index.html`).
+- Ajustes de la revisión de Lucas en la tarjeta del detalle (`conteoMlHtml`):
+  - Título **"Conteo automático (experimental)"** (regla del caso ALDEMAR).
+  - **Plan B:** si todas las detecciones traen `o: "O"`, la tarjeta se titula **"Conteo asistido"**, dice "individuos marcados" y no muestra el aviso "agregó N a mano".
+  - Los dos porcentajes suman siempre 100 (se redondea el de choritos y el de cholgas es el resto).
+  - Opcional hecho: línea "Bajo talla mínima legal" por especie (chorito < 50 mm, cholga < 70 mm), calculada desde `detecciones[].mm`. Solo aparece si hay medidas.
+- La tarjeta experimental se destaca: cabecera ámbar con la insignia **EXPERIMENTAL**. El texto accesible sigue siendo "Conteo automático (experimental)". En "Conteo asistido" no aparece.
+- Probado en el emulador con `npm run cargar` (P001 a P006) y en una copia local con datos inyectados (todo `o: "O"`; 1 chorito + 2 cholgas → 33 % + 67 %). Sin errores en la consola.
+- Pendiente: abrir el PR hacia `feature/ml-conteo` (no a `main`). El miércoles, presentación y guion de la demo con las métricas de `model_v1`.
 
 ### 2026-12-01 · Ramón
 - **Planilla `planilla_fotos` llena** para M100–M105 (conteo a mano marcando cada concha sobre una foto):
