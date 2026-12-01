@@ -6,19 +6,19 @@
 
 **Última actualización:** 2026-12-01 (Lucas)
 
-## Plan hasta el jueves 3 (leer primero)
+## Plan final: presentación adelantada al miércoles 2 en Camanchaca (leer primero)
 
-**Regla:** cada uno en su rama, `git merge origin/feature/ml-conteo` al empezar cada sesión, PR hacia
-`feature/ml-conteo` apenas algo funcione (no esperar a tenerlo perfecto). Aviso corto por WhatsApp al abrir o fusionar un PR.
+**Estado (martes 1, noche):** model_v2 listo, portal fusionado (#61), PR #60, #62 y #63 abiertos y en verde.
+APK de demo: [release model-v2](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2).
 
-| Quién | Hoy martes 1 | Miércoles 2 | Jueves 3 (antes de presentar) |
-|---|---|---|---|
-| **Ramón** (camino crítico) | Fusionar el PR #59 (CI en verde). Cambiar el detector simulado por el TFLite real con **`model_v2`** ([release](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2)) | Pantalla de revisión: corregir especie, agregar y quitar. Medir tiempo en el teléfono (≤ 1,5 s). PR | APK de demo instalado en el teléfono de prueba |
-| **Jesús** | Abrir el PR de `feature/ml-portal` → `feature/ml-conteo` y probarlo con `npm run cargar` en el emulador | Presentación y guion de demo (5 min): título "Conteo automático (experimental)", métricas de `model_v2` | Ensayo de la demo con los tres |
-| **Lucas** | `model_v2` (cholgas) y revisar el PR #59 | NubeSync sube `ml` y `detecciones` (con Room v8 del #59) y pruebas de reglas | Lista `prueba-final-ml.md` (bloques A–E); respaldo de Firestore antes de publicar |
+| Quién | Hoy martes 1 (noche) | Mañana miércoles 2 (antes de presentar) |
+|---|---|---|
+| **Ramón** | Probar el APK en el teléfono de prueba (foto → recuadros y tiempo → corregir → guardar → portal). Si todo sale bien, fusionar **#60 → #62 → #63** en ese orden | Teléfono cargado, app abierta, sesión de operario |
+| **Jesús** | Ajustar el guion ([`guion-demo-ml.md`](guion-demo-ml.md)) y la presentación con la lámina de métricas | Portal abierto, sesión de supervisor; ensayo rápido con los tres |
+| **Lucas** | Lámina de métricas y guion hechos. Imprimir `MusselApp-imprimir-demo.pdf` (cuadrado de 40 mm verificado con regla + fotos de respaldo) | Llevar las hojas impresas; explicar el modelo y las métricas |
 
-**Plan B si el TFLite no entra a tiempo en la app:** `CONTEO_ML = false` (la app queda como la v1.3.2) y el conteo con ML
-se muestra aparte con las fotos de prueba y sus métricas. **Miércoles 2 en la noche: los tres deciden go/no-go.**
+**Plan B:** si la app falla en vivo, seguir con el conteo manual (la app funciona igual que la v1.3.2) y mostrar la
+lámina de métricas. **No se publica v2.0.0 ni se toca `main` antes de presentar:** se presenta desde la rama.
 
 ## Novedades (léelas antes de empezar)
 
