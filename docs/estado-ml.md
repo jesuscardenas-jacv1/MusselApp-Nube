@@ -27,6 +27,8 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 
 | Para | Qué cambió | Qué hacer |
 |---|---|---|
+| **Lucas** | **Pasos 4 y 5 hechos** en `feature/ml-app` (aún sin PR): `DeteccionEntity` / `DeteccionDao` (`deMuestra`, `reemplazar`, `borrarDeMuestra`), columnas `ml_*` en `MuestraEntity` y Room v8. Detalle en la bitácora (§6) | Para la subida en `NubeSync`: las vigentes son `eliminada = false` y `especie != REFERENCIA`; `origen = OPERARIO` → `agregadaPorOperario` |
+| **Todos** | `BuildConfig.CONTEO_ML` existe (true en debug, false en release). Ojo: el APK de GitHub Releases se compila en **debug**, así que ahí quedaría **encendido** | Decidir antes de publicar la v2.0.0 |
 | **Todos** | **Protocolo de fotos nuevo** (`instrucciones-ml/equipo.md` §3): luz difusa **desde los dos costados**, nunca solo la del techo; fondo blanco o blanco hueso mate; ninguna concha cortada en el borde; escurrir las mojadas. Imita el montaje que propuso el profesor para Aldemar. También hay una tabla para distinguir chorito y cholga y cuándo usar `duda` | Leer §3 **antes de sacar fotos**. Los PDF de instrucciones que se enviaron antes tienen el protocolo antiguo |
 | **Todos** | Foto `_cal` del set de calibre: los 5 medidos en fila, en el orden de la planilla | Ver `equipo.md` §3 |
 | **Todos** | `src/revisar_etiquetas.py` (MusselApp-ML) revisa tu lote contra la planilla | Correrlo antes de entregar cada lote (`equipo.md` §4) |
@@ -63,8 +65,8 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 1–2 | Fotos y etiquetado | Los 3 | En `crudas/`: Jesús 75 (M001–M035_JC, solo choritos, sin referencia) y Ramón 89 (M100–M105_RO, **con referencia**, algunas cholgas). Todas pre-etiquetadas. Falta: corregir en Label Studio, planilla de Ramón y más cholgas. Lucas: pendiente |
 | 3 | Split sin fuga + notebook | Lucas | Listo y probado con datos sintéticos. Falta correrlo con fotos reales |
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
-| 4 | Detector simulado + `CONTEO_ML` | Ramón | Sin empezar |
-| 5 | Room 7 → 8 | Ramón | Sin empezar |
+| 4 | Detector simulado + `CONTEO_ML` | Ramón | **Hecho** en `feature/ml-app` (5 pruebas unitarias). Falta PR |
+| 5 | Room 7 → 8 | Ramón | **Hecho** en `feature/ml-app`. Pruebas instrumentadas compilan; las corre el CI. Falta PR |
 | 6 | Pantalla de revisión | Ramón | Sin empezar |
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
@@ -211,6 +213,22 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Riesgo nuevo:** el teléfono también necesitará teselar las muestras densas (más tiempo). Se decide el mié 2.
 - Los choritos del caso son chicos (≈ 29–44 mm): el histograma del portal (30–95 mm) igual sirve; el `<30` existe.
 
+### 2026-11-25 (noche) · Ramón
+- **Paso 4** (`feature/ml-app`): `Deteccion.kt` (`Especie`, `Deteccion`, `ResultadoDeteccion`), `DetectorMuestra`,
+  `DetectorSimulado` (36 choritos + 4 cholgas + referencia; siempre igual para el mismo tamaño de foto; la referencia
+  es cuadrada **en píxeles** para que `Calibre.mmPorPixel` la acepte). `BuildConfig.CONTEO_ML` true en debug y false
+  en release (verificado en el `BuildConfig` generado). `AppContainer.detector`; ninguna pantalla lo usa todavía.
+- **Paso 5:** Room 7 → 8 con el SQL de `ramon.md` tal cual. `DeteccionEntity` + `OrigenDeteccion` (`MODELO`,
+  `OPERARIO`), `DeteccionDao` con `insertar`, `deMuestra`, `borrarDeMuestra` y `reemplazar` (transacción, para
+  volver a contar). Seis columnas `ml_*` en `MuestraEntity`, con valores por defecto: el código existente no cambia.
+- Pruebas: `./gradlew assembleDebug testDebugUnitTest compileDebugAndroidTestKotlin` en verde, **230 unitarias**
+  (225 + 5). La migración se comparó en SQLite contra `schemas/8.json`: columnas, tipos, valores por defecto,
+  claves foráneas e índices iguales. `MigracionesTest.de7a8_…` y `DeteccionDaoTest` (4) **compilan y no se han
+  corrido aquí** (sin emulador; no en teléfonos personales): las corre el job "instrumentadas" del CI.
+- PR #57 (mensajes al sincronizar) y #58 (no volver a pedir el tramo) abiertos hacia `feature/ml-conteo`. **#58 debe
+  entrar antes del paso 6**: toca `ConteoSobreFoto.kt` y `VistaPreviaScreen.kt`.
+- Pendiente: paso 6 (sáb 28 – lun 30), fotos para el vie 27.
+
 ### 2026-11-28 · Lucas
 - Fotos de la feria (26-nov): montones en puestos, con personas y letreros. **No van al dataset**; sirven solo como
   referencia de especie (letreros "choritos" / "cholga").
@@ -232,6 +250,18 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   **exacta**; bandeja densa (M002_JC_05, 85) encuentra casi todas pero con **recuadros repetidos y algunos corridos**:
   en Label Studio, en las densas, borrar duplicados y ajustar bordes con calma. Ninguna trae referencia (esperado).
 - **Falta lo más importante: cholgas.** Sin ellas el modelo no aprende a distinguir especies.
+
+### 2026-11-29 · Ramón
+- **Fotos subidas** a Drive `dataset_v1/subidas_lucas/`: **89 fotos**, bandejas **M100–M105_RO**, todas con el
+  cuadrado de 40 mm (hecho a mano en cartulina negra, comprobado con regla), cámara del iPhone en JPG, desde arriba,
+  sobre fondo blanco. M100: esparcidas, casi solo choritos. M101: en filas, mezcladas con cholgas. M102–M104:
+  montones densos (como en ALDEMAR). M105: densas algo más esparcidas.
+- Se descartaron 16 antes de subir (concha cortada en el borde, fotos inclinadas, primeros planos sin referencia).
+- Ojo para el split: son **ráfagas** (muchas casi iguales) y **todas las bandejas son del mismo lote de conchas**:
+  conviene dejarlas juntas del mismo lado. En algunas se ve el borde del congelador.
+- Conteo a mano por bandeja en `planilla_fotos`: pendiente (si no, se cuenta al etiquetar).
+- `feature/ml-app` al día con `feature/ml-conteo` (conflicto solo en esta bitácora; se dejaron ambas entradas).
+  Pruebas: 235 unitarias en verde. PR de los pasos 4 y 5 aún sin abrir.
 
 ### 2026-11-30 · Lucas
 - **Fotos de Ramón:** 89 (M100–M105_RO, subidas el 29-nov con el nombre del protocolo), muy buenas: fondo blanco, luz
