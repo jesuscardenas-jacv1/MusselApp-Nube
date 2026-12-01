@@ -40,6 +40,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
+| **Todos** | **El modelo no va en git (1-dic):** `app/src/main/assets/ml/*.tflite` está en `.gitignore` (30 MB). Para compilar con el conteo real hay que bajarlo: `gh release download model-v1 -R lucsaldivia-ux/MusselApp-ML -D app/src/main/assets/ml`. Sin el archivo la app compila igual y la Vista previa no muestra el botón de conteo automático | Bajarlo antes de armar el APK de demo. Lucas: cuando haya `model_v2`, cambia `archivo` y `version` en `modelo.json` (la app lee el nombre del modelo desde ahí) |
 | **Ramón** | **model_v1 listo (1-dic):** primer modelo con fotos reales, publicado como pre-release en [MusselApp-ML › model-v1](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v1) (`model_v1.tflite` INT8 30 MB, `labels.txt`, `modelo.json`). Mismo formato que v0 (salidas por posición 0 = puntajes, 1 = cajas). Test: conteo 6,4 % de error, recall chorito 87 %, referencia 100 %; **cholga casi no la reconoce (10 %)** | Reemplazar el v0 en `assets/`, medir el tiempo en el teléfono (meta ≤ 1,5 s) y mostrar el conteo como **experimental**: el operario corrige la especie |
 | **Todos** | **Fotos de Ramón (29-nov):** 89 en `crudas/` como `M100–M105_RO` (6 bandejas, **todas con el cuadrado de 40 mm**, fondo blanco; M102–M105 densas). Pre-etiquetadas en `preetiquetas/tareas_RO.json`. Algunas conchas con **costillas radiales = cholga** (M101–M104): quedaron como chorito y hay que cambiarlas en Label Studio | **Ramón:** llenar la planilla (choritos y cholgas a mano por bandeja). Todos: al etiquetar, revisar especie concha por concha |
 | **Todos** | **Primeras fotos del dataset (28-nov):** 75 de Jesús en `crudas/` como `M001–M035_JC` (solo choritos, sin referencia). **Faltan cholgas** y fotos con el cuadrado de 40 mm. Jesús y Ramón son editores del Drive `MusselApp-ML` | Subir fotos nuevas a `dataset_v1/subidas_lucas/` y avisar. Prioridad: **bandejas de cholgas** con referencia |
@@ -68,11 +69,11 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 3a | Pre-entrenar con datos públicos | Lucas | **Hecho** (25-nov): pesos en Drive `checkpoints/preentreno_externo/checkpoint_best_total.pth`; la sección 4 los usa sola |
 | 4 | Detector simulado + `CONTEO_ML` | Ramón | **Hecho** en `feature/ml-app` (5 pruebas unitarias). PR #59 en revisión |
 | 5 | Room 7 → 8 | Ramón | **Hecho** en `feature/ml-app`. Pruebas instrumentadas compilan; las corre el CI. PR #59 en revisión |
-| 6 | Pantalla de revisión | Ramón | **Hecho** en `feature/ml-revision` (20 pruebas unitarias nuevas: 255 en verde). Prueba de interfaz compilada, sin correr (sin emulador). Falta PR (después del #59) |
+| 6 | Pantalla de revisión | Ramón | **Hecho**, PR #60 en revisión (20 pruebas unitarias nuevas). Prueba de interfaz compilada, sin correr (sin emulador) |
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55). Falta la subida en `NubeSync` (espera el paso 5) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
-| 10 | `DetectorLiteRt` | Ramón | Se puede adelantar con `model-v0-sintetico` |
+| 10 | `DetectorLiteRt` | Ramón | **Integrado** con `model_v1` en `feature/ml-modelo` (LiteRT 1.4.2). Compila y 258 pruebas en verde; **falta correrlo en un dispositivo y medir el tiempo**. Teselado: decidir con Lucas |
 | 11 | Portal: tarjeta, histograma y recuadros | Jesús | Avanzado en `feature/ml-portal` (tarjeta, histograma y "Ver detecciones" funcionando con el emulador) |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
@@ -345,3 +346,23 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
     verde. `ConteoAutomaticoUiTest` (5) compila, pero no se corrió: no hay emulador y no se usan teléfonos personales.
 - Pendiente: probar la pantalla en un emulador o teléfono de pruebas; PR de `feature/ml-revision` cuando se acepte el
   #59; paso 10 (`DetectorLiteRt`).
+
+### 2026-12-01 · Ramón (tarde)
+
+- PR #59 fusionado. Abierto el **PR #60** (paso 6, `feature/ml-revision` → `feature/ml-conteo`), con lo último de la base
+  fusionado y 255 pruebas en verde.
+- **Paso 10 en `feature/ml-modelo`** (sale de `feature/ml-revision`):
+  - `DetectorLiteRt.kt`: carga el `.tflite` mapeado desde `assets/ml/` (lee `archivo`, `version` y `umbral_confianza`
+    de `modelo.json` y las etiquetas de `labels.txt`), entrada 384×384 float32 normalizada como ImageNet, 4 hilos y
+    XNNPACK por defecto. Salidas por posición (0 = puntajes, 1 = cajas) → `SalidaRfDetr.decodificar`. Anota en Logcat
+    (`DetectorLiteRt`) cuántas detecciones y cuántos ms tardó cada conteo. La foto ya llega derecha:
+    `Fotos.decodificar` la gira según el EXIF.
+  - `AppContainer.detector` es `DetectorLiteRt` si el modelo está en assets, y si no, `null` (no se ofrece el conteo).
+  - **LiteRT 1.4.2**, no 2.x: las 2.1.6–2.2.0 chocan con AGP 9 (dos librerías con el mismo namespace) y la 2.3.2 está
+    compilada con Kotlin 2.4 (el proyecto usa 2.2). La 1.4.2 tiene la misma API `Interpreter`.
+  - `noCompress "tflite"` en `build.gradle.kts`. El APK debug pasa de 30 a 80 MB (30 del modelo + ~20 de las
+    librerías nativas de 4 arquitecturas); el release, 55 MB.
+  - 3 pruebas nuevas (`DetectorLiteRtTest`: normalización, etiquetas → especie, salida de 4 columnas): **258 en verde**.
+- Pendiente: correr el modelo en un emulador o teléfono de pruebas (no se ha visto ninguna inferencia real),
+  medir el tiempo (≤ 1,5 s) y decidir el teselado con Lucas. El release sigue con `CONTEO_ML = false` pero lleva el
+  modelo dentro: si no entra a la demo, se puede sacar de assets para achicarlo.
