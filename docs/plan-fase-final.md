@@ -144,8 +144,8 @@ detecciones: [ { e: "C", p: 0.93, x: 120, y: 340, w: 60, h: 28, mm: 55, o: "M" }
 | [ ] | 2 | Etiquetado en Label Studio (COCO) + revisión cruzada | Los 3 (Jesús +20 fotos) | 12 | ≥ 500 instancias por especie |
 | [ ] | 3 | Split sin fuga (por bandeja) + notebook de entrenamiento con checkpoints (listos en `MusselApp-ML`; falta correrlo con fotos reales) | Lucas | 8 | El notebook corre de punta a punta |
 | [x] | 4 | `DetectorMuestra` + `DetectorSimulado` + flag `CONTEO_ML` | Ramón | 5 | Pruebas unitarias del simulado |
-| [ ] | 5 | Room 7→8 + `DeteccionEntity` / `DeteccionDao` + prueba de migración | Ramón | 5 | La migración conserva las muestras |
-| [ ] | 6 | Revisión con especie sobre `ConteoSobreFoto` | Ramón | 8 | Cambiar especie, agregar y eliminar funcionan |
+| [x] | 5 | Room 7→8 + `DeteccionEntity` / `DeteccionDao` + prueba de migración | Ramón | 5 | La migración conserva las muestras |
+| [x] | 6 | Revisión con especie sobre `ConteoSobreFoto` | Ramón | 8 | Cambiar especie, agregar y eliminar funcionan |
 | [x] | 7 | `Calibre.kt` (mm por píxel y largo por PCA) + validaciones de foto (rama `feature/ml-reglas`, 10 pruebas) | Lucas | 6 | Pruebas unitarias en verde |
 | [ ] | 8 | Reglas para `ml` / `detecciones` + pruebas (listas en `feature/ml-reglas`, 27 pruebas) + subida en `NubeSync` (espera Room v8 de Ramón) | Lucas | 5 | Pruebas de reglas en verde (emulador) |
 | [ ] | 9 | Entrenar, evaluar, exportar int8 → **go/no-go** (pipeline probado con datos sintéticos; modelo de prueba `model-v0-sintetico` publicado) | Lucas | 8 | Métricas del §8 |

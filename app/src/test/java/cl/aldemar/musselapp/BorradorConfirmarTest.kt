@@ -1,5 +1,8 @@
 package cl.aldemar.musselapp
 
+import cl.aldemar.musselapp.data.ml.DetectorSimulado
+import cl.aldemar.musselapp.data.ml.ResultadoDeteccion
+import cl.aldemar.musselapp.data.ml.RevisionConteo
 import cl.aldemar.musselapp.data.model.EstadoMuestra
 import cl.aldemar.musselapp.data.model.Muestra
 import cl.aldemar.musselapp.data.model.Posicion
@@ -16,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -138,5 +142,25 @@ class BorradorConfirmarTest {
         vm.actualizarParametros(ParametrosMuestra("calbuco", "A", 1, 5))
         assertEquals("calbuco", vm.borrador.value.parametros?.centroId)
         assertEquals(420, vm.borrador.value.conteoIndM)
+    }
+
+    @Test
+    fun conConteoAutomatico_loGuardaConLaMuestra() = runTest(main.dispatcher) {
+        val vm = vm()
+        vm.completar()
+        val revision = RevisionConteo.desde(ResultadoDeteccion(DetectorSimulado.generar(1000, 800), "simulado", 0))
+        vm.usarConteoMl(revision)
+        vm.confirmar(operario, alGuardar = {}, alFallar = { error(it) })
+        assertSame(revision, repo.ultimoConteoMl)
+        assertNull(vm.borrador.value.conteoMl)
+    }
+
+    @Test
+    fun cambiarLaFoto_descartaElConteoAutomatico() {
+        val vm = vm()
+        vm.completar()
+        vm.usarConteoMl(RevisionConteo.desde(ResultadoDeteccion(DetectorSimulado.generar(1000, 800), "simulado", 0)))
+        vm.actualizarFoto("/fotos/otra.jpg")
+        assertNull(vm.borrador.value.conteoMl)
     }
 }

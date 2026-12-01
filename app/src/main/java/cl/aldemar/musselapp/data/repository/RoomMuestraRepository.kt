@@ -1,5 +1,9 @@
 package cl.aldemar.musselapp.data.repository
 
+import androidx.room.withTransaction
+import cl.aldemar.musselapp.data.local.entidad.DeteccionEntity
+import cl.aldemar.musselapp.data.ml.DeteccionRevisada
+import cl.aldemar.musselapp.data.ml.RevisionConteo
 import cl.aldemar.musselapp.data.local.MusselDatabase
 import cl.aldemar.musselapp.data.clima.FuenteClima
 import cl.aldemar.musselapp.data.local.aModelo
@@ -128,12 +132,14 @@ class RoomMuestraRepository(
     }
 
     /** El id de [muestra] se ignora: lo genera la base al insertar. */
-    override suspend fun agregarMuestra(muestra: Muestra): Long {
+    override suspend fun agregarMuestra(muestra: Muestra): Long = agregarMuestra(muestra, null)
+
+    override suspend fun agregarMuestra(muestra: Muestra, conteoMl: RevisionConteo?): Long {
         val lineaId = db.catalogoDao().buscarLineaId(muestra.centroId, muestra.tren, muestra.linea)
             ?: error("No existe la línea ${muestra.linea} del tren ${muestra.tren} en ${muestra.centroId}")
         val operadorRut = buscarRut(muestra.operadorRut)
             ?: error("Operario no registrado: ${muestra.operadorRut}")
-        val nuevoId = muestraDao.insertar(
+        val entidad =
             MuestraEntity(
                 lineaId = lineaId,
                 operadorRut = operadorRut,
@@ -147,8 +153,13 @@ class RoomMuestraRepository(
                 registradaEn = muestra.registradaEn,
                 sincronizada = false,
                 fotoRuta = muestra.fotoRuta,
-            ).conPosicion(muestra.posicion).conClima(muestra.clima),
-        )
+            ).conPosicion(muestra.posicion).conClima(muestra.clima)
+        // La muestra y su conteo automático se guardan juntos (o ninguno), antes de que empiece la subida
+        val nuevoId = db.withTransaction {
+            val id = muestraDao.insertar(if (conteoMl == null) entidad else entidad.conConteoMl(conteoMl))
+            if (conteoMl != null) db.deteccionDao().insertar(conteoMl.detecciones.map { it.aEntidad(id) })
+            id
+        }
         // Guardar nunca espera a la red: el clima y el envío van en segundo plano.
         // Si fallan, la muestra queda pendiente para "Sincronizar"
         if (nube != null || clima != null) alcanceNube.launch { subirMuestra(nuevoId); enviarAlBackend() }
@@ -281,3 +292,24 @@ class RoomMuestraRepository(
     private suspend fun buscarRut(rut: String): String? =
         usuarioDao.buscarPorRut(RutValidator.normalizar(rut))?.rut
 }
+
+/** Resumen del conteo automático en las columnas `ml_*` (Room v8). */
+private fun MuestraEntity.conConteoMl(r: RevisionConteo) = copy(
+    mlModeloVersion = r.modeloVersion,
+    mlTotal = r.total,
+    mlChoritos = r.choritos,
+    mlCholgas = r.cholgas,
+    mlMmPorPx = r.mmPorPx,
+    mlEditado = r.editado,
+)
+
+private fun DeteccionRevisada.aEntidad(muestraId: Long) = DeteccionEntity(
+    muestraId = muestraId,
+    especie = especie,
+    especieModelo = especieModelo,
+    confianza = confianza,
+    x = x, y = y, ancho = ancho, alto = alto,
+    largoMm = largoMm,
+    origen = origen,
+    eliminada = eliminada,
+)

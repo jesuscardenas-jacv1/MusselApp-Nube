@@ -1,5 +1,6 @@
 package cl.aldemar.musselapp.ui.navegacion
 
+import cl.aldemar.musselapp.BuildConfig
 import cl.aldemar.musselapp.ui.splash.SplashScreen
 import android.app.Activity
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -257,6 +258,9 @@ fun MusselNavHost(
                 onTallaCambiada = borradorViewModel::actualizarTalla,
                 onCholgasCambiadas = borradorViewModel::actualizarCholgas,
                 onTramoCambiado = borradorViewModel::actualizarTramo,
+                // Conteo automático (experimental): solo si el interruptor CONTEO_ML está prendido
+                detector = if (BuildConfig.CONTEO_ML) MusselApplication.contenedor.detector else null,
+                onConteoMlUsado = borradorViewModel::usarConteoMl,
                 onConfirmar = {
                     // El guardado vive en el ViewModel; aquí solo se navega con el resultado
                     val operador = usuario ?: return@VistaPreviaScreen
