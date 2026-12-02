@@ -39,6 +39,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Todos** | **Regla del caso ALDEMAR:** el conteo con ML es **experimental** (nunca "cuenta automáticamente"); título "Conteo automático (experimental)" en la app y el portal. Muestreo real: tramo de ~20 cm esparcido en mesa, 100–200 choritos encimados | Ver aviso al inicio de `equipo.md`, `ramon.md` y `jesus.md`; sacar algunas bandejas densas |
 | **Todos** | **Pre-etiquetado:** la sección 3b del notebook dibuja los recuadros con el modelo pre-entrenado; en Label Studio solo se corrigen. Bandejas: 2 de 3 de una sola especie y 1 de 3 mezclada (`equipo.md` §3) | Usarlo antes de etiquetar (README de MusselApp-ML) |
 | **Todos** | Informe técnico y atlas de chorito/cholga en Drive `MusselApp-ML/referencias/` | Hojear el atlas antes de etiquetar |
+| **Lucas** | **Fotos nuevas de Ramón con cholgas (1-dic, noche):** 28 fotos `M106–M110_RO` (5 bandejas, **51 cholgas y 42 choritos**, todas con el cuadrado de 40 mm, hoja A3 mate) + 2 de detalle sin cuadrado (`detalle_RO_01/02`). Conteo a mano en `conteos_RO.csv` (va junto a las fotos en `crudas/`). model_v2 cuenta bien el total pero **casi no reconoce la cholga** (0–1 por foto) | Pre-etiquetar (sección 3b, `AUTOR = "RO"`), corregir la especie en Label Studio y sumarlas al entrenamiento de `model_v3` |
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
@@ -77,7 +78,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | 7 | `Calibre.kt` + medición de su error | Lucas | **Hecho** (PR #55). `validar_calibre.py` listo; espera las fotos `_cal` |
 | 8 | Reglas `ml`/`detecciones` + formato para Firestore | Lucas | **Hecho** (PR #55) y subida en `NubeSync` (PR #62, espera el #59) |
 | 9 | Entrenar `model_v1` y go/no-go | Lucas | Pipeline probado. `evaluar_tflite.py` mide el `.tflite` de la app contra las metas. Espera las fotos etiquetadas |
-| 10 | `DetectorLiteRt` | Ramón | **Funciona en el A33** (`feature/ml-modelo`, LiteRT 1.4.2, ahora con `model_v2`): 0,7–0,8 s por conteo (1,2 s el primero). 265 pruebas en verde. PR en borrador (espera el #60). Teselado: decidir con Lucas (densas cuentan de menos) |
+| 10 | `DetectorLiteRt` | Ramón | **Hecho y fusionado (#63).** Funciona en el A33 (LiteRT 1.4.2, `model_v2`): 0,7–0,8 s por conteo (1,2 s el primero; medido con v1, v2 tiene la misma arquitectura y tamaño). Teselado: decidir con Lucas (densas cuentan de menos) |
 | 11 | Portal: tarjeta, histograma y recuadros | Jesús | **Hecho** en `feature/ml-portal` (pasos 1 a 6 y ajustes de la revisión de Lucas, 1-dic). Probado en el emulador. Falta el PR hacia `feature/ml-conteo` |
 | 12 | Prueba final, `main` y `v2.0.0` | Los 3 | Jue 3 dic |
 
@@ -470,3 +471,25 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Guion de la demo (`guion-demo-ml.md`) y lámina de métricas (fuera del repo, por WhatsApp).
 - **Sorpresa:** las reglas publicadas rechazan las muestras con `ml`/`detecciones` (`hasOnly(camposDelTelefono())`) y el Hosting es el portal de `main`. Pendiente decidir: publicar desde la rama o portal local.
 - Pendiente: medir el tiempo en el teléfono; teselado para bandejas densas no está hecho (repartir las conchas en la demo).
+
+### 2026-12-01 (noche) · Ramón
+
+- **Fotos nuevas con cholgas** sobre una hoja A3 con el cuadrado de 40 mm y una regla de 30 cm (PDF hecho en la
+  sesión, fuera del repo). Ramón las sube a `crudas/` del Drive con `conteos_RO.csv`:
+
+  | Bandeja | Fotos | Choritos | Cholgas | Cómo | model_v2 (total · cholgas) |
+  |---|---|---|---|---|---|
+  | M106 | 5 | 5 | 7 | separadas en dos filas | 10–12 de 12 · 0 |
+  | M107 | 9 | 7 | 7 | separadas (08 y 09 con la hoja apaisada) | 12–14 de 14 · 0 |
+  | M108 | 5 | 9 | 11 | separadas | 20 de 20 · 0 |
+  | M109 | 4 | 9 | 11 | las de M108 desordenadas | 20 de 20 · 0–1 |
+  | M110 | 5 | 12 | 15 | desordenadas y juntas | 26–27 de 27 · 0–1 |
+
+  El total sale casi exacto, incluso con conchas tocándose; la especie no: de 51 cholgas reconoce como mucho una
+  por foto. Referencia encontrada en 27 de 28 (falla `M107_RO_04`; el cuadrado salió gris oscuro en el lado mate del
+  papel fotográfico: repasarlo con plumón o imprimirlo en papel normal).
+- **Para conversar en el grupo:** al mover el tramo cambian choritos/m y cholgas/m (correcto: ind/m = conteo ÷
+  tramo, igual que el conteo asistido de v1.3.2), pero confunde. Opciones: mostrar la cuenta bajo el campo, no
+  recalcular y avisar, o pedir el tramo antes de contar y bloquearlo después. **Ramón prefiere la última.** No implementado.
+- Pendiente: pre-etiquetar y corregir la especie de M106–M110 para `model_v3`; medir 10 conchas con regla para
+  validar la talla.
