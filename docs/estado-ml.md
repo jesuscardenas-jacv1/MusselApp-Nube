@@ -497,5 +497,11 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
   todo bien. Observación: al cambiar la foto se borran las detecciones, pero los campos del formulario quedan con los
   números de la foto anterior hasta volver a usar el conteo. No se guardó ninguna muestra (falta la prueba de punta
   a punta con el portal).
+- **Prueba de punta a punta OK (2-dic, 00:05):** Ramón guardó en el A33 una muestra con conteo automático (Muestra
+  036, tramo 14 cm, foto densa, corregida a mano: 12 conchas agregadas). Llegó al portal publicado con reglas nuevas:
+  recuadros con "Ver detecciones" (agregadas por el operario en punteado), tarjeta **Conteo automático
+  (EXPERIMENTAL)** con 66 individuos (59 choritos 89 %, 7 cholgas 11 %), calibre por especie (53,2 / 60,2 mm; medidos
+  48 y 6: las 12 agregadas a mano no se miden), histograma y aviso "El operario corrigió el conteo automático y agregó
+  12 individuos a mano". Formulario coherente: 59 ÷ 0,14 = 421 ind/m, 7 ÷ 0,14 = 50 cholgas/m.
 - Pendiente: pre-etiquetar y corregir la especie de M106–M110 para `model_v3`; medir 10 conchas con regla para
   validar la talla.
