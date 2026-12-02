@@ -10,6 +10,8 @@
 
 **Estado (martes 1, noche):** model_v2 listo y **todo fusionado en `feature/ml-conteo`**: portal (#61), revisión (#60), subida a la nube (#62) y modelo (#63). 267 pruebas en verde y CI (unitarias e instrumentadas) en verde.
 
+**v2.0.0 publicada (miércoles 2, madrugada, con el OK de los tres):** https://github.com/jesuscardenas-jacv1/MusselApp-Nube/releases/tag/v2.0.0 (versionCode 7). El workflow de publicación baja `model_v2.tflite` del release de MusselApp-ML, verifica su SHA-256 y comprueba que el APK lo trae (#66, #67). Probado antes con la pre-release `v2.0.0-rc.1`. Ojo: firma distinta del APK de demo (hay que desinstalar para cambiar de uno a otro).
+
 **Publicado (martes 1, noche, con el OK de los tres):** reglas de Firestore y portal (Hosting) desde `feature/ml-conteo` (ce46718). https://musselapp-demo.web.app ya muestra la tarjeta "Conteo automático (experimental)". Rollback de reglas: `git show c8a1d3e:firestore.rules`. Falta la prueba de punta a punta con un teléfono: foto → guardar → la muestra aparece en el portal con la tarjeta.
 APK de demo: [release model-v2](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2).
 
@@ -471,3 +473,11 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Sorpresa:** las reglas publicadas rechazan las muestras con `ml`/`detecciones` (`hasOnly(camposDelTelefono())`) y el Hosting es el portal de `main`. Pendiente decidir: publicar desde la rama o portal local.
 - Después, con el OK del equipo, se publicaron reglas y Hosting desde `feature/ml-conteo` (`npx firebase-tools deploy --only firestore:rules,hosting`); el portal en línea ya trae la tarjeta de ML.
 - Pendiente: prueba de punta a punta con teléfono; medir el tiempo en el teléfono; teselado para bandejas densas no está hecho (repartir las conchas en la demo).
+
+### 2026-12-02 (madrugada) · Lucas
+
+- **Prueba de punta a punta OK** en un Xiaomi (Android 17) con el APK de demo: foto → `model_v2: 48 detecciones en 174 ms` → corrección → `NubeSync: Subida OK` → la muestra 016 aparece en el portal con la tarjeta de conteo automático (46 choritos, 1 cholga), calibre por especie (choritos 40–75 mm), histograma, aviso de corrección y "model_v2". Sin errores en la consola.
+- Fotografiar la pantalla con la M104 dio 47 de 62: el PC con el mismo modelo da 48–50 sobre esas mismas fotos, así que la app procesa igual; la pérdida viene de la foto de pantalla (contraste, conchas fundidas, bordes cortados).
+- **Detalle del portal (Jesús):** en la foto chica del detalle los recuadros no calzan del todo (la foto se recorta para llenar el cuadro); en "Ampliar" sí calzan. En la demo, mostrar las detecciones con "Ampliar".
+- **v2.0.0 publicada** (#66 → feature/ml-conteo, #67 → main, etiqueta `v2.0.0`), con el modelo verificado dentro del APK.
+- Pendiente: la bandeja del portal tiene 124 muestras de prueba por revisar (muchas "Muestra 012" repetidas).
