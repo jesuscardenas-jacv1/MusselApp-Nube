@@ -39,7 +39,7 @@ cambie algo reemplaza esta sección por sus propias novedades (lo anterior queda
 | **Todos** | **Regla del caso ALDEMAR:** el conteo con ML es **experimental** (nunca "cuenta automáticamente"); título "Conteo automático (experimental)" en la app y el portal. Muestreo real: tramo de ~20 cm esparcido en mesa, 100–200 choritos encimados | Ver aviso al inicio de `equipo.md`, `ramon.md` y `jesus.md`; sacar algunas bandejas densas |
 | **Todos** | **Pre-etiquetado:** la sección 3b del notebook dibuja los recuadros con el modelo pre-entrenado; en Label Studio solo se corrigen. Bandejas: 2 de 3 de una sola especie y 1 de 3 mezclada (`equipo.md` §3) | Usarlo antes de etiquetar (README de MusselApp-ML) |
 | **Todos** | Informe técnico y atlas de chorito/cholga en Drive `MusselApp-ML/referencias/` | Hojear el atlas antes de etiquetar |
-| **Lucas** | **Fotos nuevas de Ramón con cholgas (1-dic, noche):** 28 fotos `M106–M110_RO` (5 bandejas, **51 cholgas y 42 choritos**, todas con el cuadrado de 40 mm, hoja A3 mate) + 2 de detalle sin cuadrado (`detalle_RO_01/02`). Conteo a mano en `conteos_RO.csv` (va junto a las fotos en `crudas/`). model_v2 cuenta bien el total pero **casi no reconoce la cholga** (0–1 por foto) | Pre-etiquetar (sección 3b, `AUTOR = "RO"`), corregir la especie en Label Studio y sumarlas al entrenamiento de `model_v3` |
+| **Lucas** | **Fotos nuevas de Ramón con cholgas (1-dic, noche):** 28 fotos `M106–M110_RO` (5 bandejas, **51 cholgas y 42 choritos**, todas con el cuadrado de 40 mm, hoja A3 mate) + 2 de detalle sin cuadrado (`detalle_RO_01/02`). Subidas a `dataset_v1/subidas_lucas/` con el conteo a mano en `conteos_RO.csv`. model_v2 cuenta bien el total pero **casi no reconoce la cholga** (0–1 por foto) | Pre-etiquetar (sección 3b, `AUTOR = "RO"`), corregir la especie en Label Studio y sumarlas al entrenamiento de `model_v3` |
 | **Jesús** | Datos de prueba del emulador corregidos (las detecciones no se subían; conchas ahora 45–75 mm). Revisión de tu rama | `git merge origin/feature/ml-conteo`, `npm run cargar` otra vez y ver "Revisión de Lucas" en `jesus.md` |
 | **Ramón** | **Muestras densas necesitan teselado** (foto real de ALDEMAR: 0 detecciones sin teselas, 150 con 3×3). Afecta el tiempo en el teléfono | Ver `ramon.md` paso 10, punto 7 |
 | **Ramón** | El modelo tarda ~0,22 s en un PC con XNNPACK (antes decía ~5 s: estaba mal medido). No apagar XNNPACK | Ver `ramon.md` paso 10, punto 5 |
@@ -475,7 +475,7 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 ### 2026-12-01 (noche) · Ramón
 
 - **Fotos nuevas con cholgas** sobre una hoja A3 con el cuadrado de 40 mm y una regla de 30 cm (PDF hecho en la
-  sesión, fuera del repo). Ramón las sube a `crudas/` del Drive con `conteos_RO.csv`:
+  sesión, fuera del repo). Ramón las sube a `dataset_v1/subidas_lucas/` del Drive con `conteos_RO.csv`:
 
   | Bandeja | Fotos | Choritos | Cholgas | Cómo | model_v2 (total · cholgas) |
   |---|---|---|---|---|---|
