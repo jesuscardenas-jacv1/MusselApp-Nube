@@ -480,4 +480,5 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - Fotografiar la pantalla con la M104 dio 47 de 62: el PC con el mismo modelo da 48–50 sobre esas mismas fotos, así que la app procesa igual; la pérdida viene de la foto de pantalla (contraste, conchas fundidas, bordes cortados).
 - **Detalle del portal (Jesús):** en la foto chica del detalle los recuadros no calzan del todo (la foto se recorta para llenar el cuadro); en "Ampliar" sí calzan. En la demo, mostrar las detecciones con "Ampliar".
 - **v2.0.0 publicada** (#66 → feature/ml-conteo, #67 → main, etiqueta `v2.0.0`), con el modelo verificado dentro del APK.
-- Pendiente: la bandeja del portal tiene 124 muestras de prueba por revisar (muchas "Muestra 012" repetidas).
+- Bandeja del portal limpia: se borraron de Firestore 107 "Muestra 012" (Carla Vera, 65 mm, 410 ind/m, "Muestreo preliminar", sin foto), con respaldo local en `C:\MusselApp-fotos\respaldos\` (fuera del repo). Quedan 22 pendientes, todas pruebas del equipo con foto.
+- **Causa (pendiente de arreglar, Ramón):** la muestra de ejemplo 012 (`sincronizada = false`) se sube a la nube en cada instalación nueva, también en las del CI. Cada instalación vuelve a agregar una.
