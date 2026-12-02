@@ -10,6 +10,8 @@
 
 **Estado (martes 1, noche):** model_v2 listo y **todo fusionado en `feature/ml-conteo`**: portal (#61), revisión (#60), subida a la nube (#62) y modelo (#63). 267 pruebas en verde y CI (unitarias e instrumentadas) en verde.
 
+**v2.0.0 publicada (miércoles 2, madrugada, con el OK de los tres):** https://github.com/jesuscardenas-jacv1/MusselApp-Nube/releases/tag/v2.0.0 (versionCode 7). El workflow de publicación baja `model_v2.tflite` del release de MusselApp-ML, verifica su SHA-256 y comprueba que el APK lo trae (#66, #67). Probado antes con la pre-release `v2.0.0-rc.1`. Ojo: firma distinta del APK de demo (hay que desinstalar para cambiar de uno a otro).
+
 **Publicado (martes 1, noche, con el OK de los tres):** reglas de Firestore y portal (Hosting) desde `feature/ml-conteo` (ce46718). https://musselapp-demo.web.app ya muestra la tarjeta "Conteo automático (experimental)". Rollback de reglas: `git show c8a1d3e:firestore.rules`. Falta la prueba de punta a punta con un teléfono: foto → guardar → la muestra aparece en el portal con la tarjeta.
 APK de demo: [release model-v2](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2).
 
@@ -471,3 +473,30 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Sorpresa:** las reglas publicadas rechazan las muestras con `ml`/`detecciones` (`hasOnly(camposDelTelefono())`) y el Hosting es el portal de `main`. Pendiente decidir: publicar desde la rama o portal local.
 - Después, con el OK del equipo, se publicaron reglas y Hosting desde `feature/ml-conteo` (`npx firebase-tools deploy --only firestore:rules,hosting`); el portal en línea ya trae la tarjeta de ML.
 - Pendiente: prueba de punta a punta con teléfono; medir el tiempo en el teléfono; teselado para bandejas densas no está hecho (repartir las conchas en la demo).
+
+### 2026-12-02 (madrugada) · Lucas
+
+- **Prueba de punta a punta OK** en un Xiaomi (Android 17) con el APK de demo: foto → `model_v2: 48 detecciones en 174 ms` → corrección → `NubeSync: Subida OK` → la muestra 016 aparece en el portal con la tarjeta de conteo automático (46 choritos, 1 cholga), calibre por especie (choritos 40–75 mm), histograma, aviso de corrección y "model_v2". Sin errores en la consola.
+- Fotografiar la pantalla con la M104 dio 47 de 62: el PC con el mismo modelo da 48–50 sobre esas mismas fotos, así que la app procesa igual; la pérdida viene de la foto de pantalla (contraste, conchas fundidas, bordes cortados).
+- **Detalle del portal (Jesús):** en la foto chica del detalle los recuadros no calzan del todo (la foto se recorta para llenar el cuadro); en "Ampliar" sí calzan. En la demo, mostrar las detecciones con "Ampliar".
+- **v2.0.0 publicada** (#66 → feature/ml-conteo, #67 → main, etiqueta `v2.0.0`), con el modelo verificado dentro del APK.
+- Bandeja del portal limpia: se borraron de Firestore 107 "Muestra 012" (Carla Vera, 65 mm, 410 ind/m, "Muestreo preliminar", sin foto), con respaldo local en `C:\MusselApp-fotos\respaldos\` (fuera del repo). Quedan 22 pendientes, todas pruebas del equipo con foto.
+- **Causa (pendiente de arreglar, Ramón):** la muestra de ejemplo 012 (`sincronizada = false`) se sube a la nube en cada instalación nueva, también en las del CI. Cada instalación vuelve a agregar una.
+
+### 2026-12-02 (tarde) · Lucas · pruebas en terreno (Camanchaca)
+
+Conteo con la app en terreno (50 choritos salvo la prueba 7):
+
+| Prueba | Disposición | Resultado |
+|---|---|---|
+| 1 | Ordenadas | 50/50 |
+| 2 | Desordenadas | 50/50 |
+| 3 | Desordenadas, unas sobre otras | 43/50 |
+| 4 | Unas sobre otras, con luz | 42/50 |
+| 5 | Ordenadas pero más juntas, sin luz | 49/50 |
+| 6 | Ordenadas pero más juntas, con luz | 50/50 |
+| 7 | 2 choritos + 1 cholga | 3 choritos (no reconoció la cholga) |
+
+- Confirma lo medido: separadas cuenta bien; **encimadas pierde ~15 %** (falta teselado y fotos encimadas en el entrenamiento); la cholga sigue siendo la debilidad.
+- Medidas a mano de 30 choritos del centro (conteo 1): promedio **61,7 mm** (55–75 mm, desv. 4,8 mm). Datos en `C:\MusselApp-fotos\terreno-2026-12-02\medidas_conteo1.csv` (fuera del repo). Sirven para validar el calibre de la app si hay foto de esos 30 con el cuadrado de 40 mm.
+- Fotos de terreno en Drive (`dataset_v1/Subidas_lucas_terreno`); antes de usarlas para entrenar, confirmar que la empresa lo autoriza.

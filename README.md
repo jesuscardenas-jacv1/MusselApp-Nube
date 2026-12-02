@@ -22,7 +22,9 @@ En el muestreo de líneas de cultivo de choritos, el operario extrae un tramo re
 - Todo queda en un **historial** consultable, con búsqueda, filtros y detalle de cada muestra.
 - Cuando hay señal, cada muestra se **sube a la nube** (Firestore) y el supervisor la puede dictaminar desde el **portal web**; el dictamen vuelve al teléfono con un aviso.
 
-> Proyecto académico con datos ficticios. No reemplaza el criterio técnico de ALDEMAR ni realiza conteo automático.
+- Desde la **v2.0.0**, la app propone un **conteo automático (experimental)** de choritos y cholgas sobre la foto, que el operario revisa antes de guardar.
+
+> Proyecto académico con datos ficticios. No reemplaza el criterio técnico de ALDEMAR: el conteo automático es una ayuda experimental y el operario siempre lo revisa.
 
 ## 2. Funcionalidades implementadas
 
@@ -33,7 +35,7 @@ En el muestreo de líneas de cultivo de choritos, el operario extrae un tramo re
 | Formulario de muestra con campos obligatorios y mensajes de error | Nueva muestra | `MuestraViewModel.guardar()` valida centro, tren, línea y estrato |
 | Fotografía de evidencia con cámara o galería | Captura | CameraX con permiso `CAMERA` en tiempo de ejecución; galería con Photo Picker (`PickVisualMedia`) |
 | Conteo, talla y observación con validación de rangos | Vista previa | `validarBorrador()` en `BorradorMuestra.kt`; confirmación antes de guardar |
-| Persistencia local que se conserva al cerrar la app | Todas | Room (SQLite): 6 entidades, 3 DAO, migraciones versionadas |
+| Persistencia local que se conserva al cerrar la app | Todas | Room (SQLite): 7 entidades, migraciones hasta la v8, migraciones versionadas |
 | Historial con búsqueda, filtros por estado y período, y orden | Historial | `HistorialViewModel` (`combine` + `stateIn`) y `FiltrosHistorial` |
 | Detalle de la muestra con dictamen del supervisor | Detalle | `DetalleViewModel` lee la muestra por id desde Room |
 | Ficha técnica en PDF: guardar, imprimir o compartir | Detalle | `FichaPdf` con `PrintManager` y `FileProvider` |
@@ -46,6 +48,7 @@ En el muestreo de líneas de cultivo de choritos, el operario extrae un tramo re
 | Envío automático de lo pendiente, aunque la app esté cerrada | Todas | WorkManager (`EnvioPendientesWorker`): cada muestra pendiente nueva deja un envío en cola que corre apenas hay internet, con reintentos (espera exponencial, hasta 8 intentos). Con la app abierta, además, se reenvía al volver la conexión (`Conectividad`) |
 | Muestra borrada en el portal | Notificación, Historial | Al eliminar una muestra en el portal, el teléfono que la registró la borra (con sus revisiones y su foto) y avisa con una notificación |
 | Conteo asistido con marcas sobre la foto | Vista previa | `ConteoSobreFoto`: se toca cada individuo para marcarlo (o quitarlo), con zoom, Deshacer y Limpiar; el total se convierte a ind/m con el tramo muestreado y completa el campo Conteo (`ConteoMarcas.indPorMetro`) |
+| **Conteo automático (experimental)** de choritos y cholgas, con calibre en mm | Vista previa, portal web | Modelo RF-DETR Nano (Apache 2.0) en TFLite que corre **en el teléfono, sin internet** (`DetectorLiteRt`, ~0,2 s por foto). El operario corrige la especie, quita o agrega recuadros y guarda; el calibre sale del cuadrado de referencia de 40 mm (`Calibre`). Se sube a Firestore como `ml` y `detecciones` (`ResultadoMlNube`) y el portal lo muestra con histograma y recuadros. Solo en compilación debug (`BuildConfig.CONTEO_ML`) |
 | Seguridad local | Login | PIN guardado con hash PBKDF2, bloqueo tras 5 intentos fallidos y base excluida del respaldo |
 
 **Recursos del dispositivo integrados al flujo:** cámara, galería (Photo Picker), ubicación (GPS), documentos (ficha PDF para imprimir o compartir) y fecha/hora del registro.
@@ -123,6 +126,11 @@ También se puede compilar desde la terminal:
 ./gradlew assembleDebug        # genera app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug         # instala en el teléfono conectado
 ```
+
+**Modelo de conteo automático:** el archivo `model_v2.tflite` (~30 MB) no está en el repositorio. Para compilar con el
+conteo automático, bajarlo del release [`model-v2` de MusselApp-ML](https://github.com/lucsaldivia-ux/MusselApp-ML/releases/tag/model-v2)
+y copiarlo en `app/src/main/assets/ml/`. Sin él, la app funciona igual pero no ofrece el conteo automático. El workflow
+de publicación lo baja solo y verifica su huella SHA-256.
 
 ### Usuarios de prueba
 
@@ -228,6 +236,22 @@ Defensa en capas, según la guía de seguridad del equipo (18-11-2026):
 - [ ] Publicar las reglas (la consola guarda el historial para volver atrás en un clic)
 
 **APK release:** `./gradlew assembleRelease` genera `app/build/outputs/apk/release/app-release-unsigned.apk`. Para instalarlo hay que firmarlo (por ejemplo con `apksigner`). Después de instalarlo conviene probar el login, el registro con foto, el clima, la ficha PDF y la sincronización: si R8 rompe algo, el error en Logcat indica qué clase hay que mantener con `-keep`.
+
+### Conteo automático: resultados
+
+Medido con el modelo `model_v2` (INT8) en 21 fotos que el modelo nunca vio:
+
+| Métrica | Meta | Resultado |
+|---|---|---|
+| Error medio del conteo | ≤ 10 % | **6,0 %** |
+| Choritos encontrados (recall) | ≥ 85 % | **88 %** |
+| Confusión de especie | ≤ 10 % | **5,5 %** |
+| Cuadrado de referencia de 40 mm | — | **100 %** |
+| Cholgas reconocidas | — | 15 % (punto débil: el operario corrige la especie) |
+| Tiempo por foto en el teléfono | ≤ 1,5 s | **0,17–0,22 s** |
+
+En terreno (centro de Camanchaca, 2-dic), con 50 choritos: 50/50 separados, 49–50/50 juntos sin encimar y 42–43/50 encimados.
+Siguiente paso: más fotos de cholga y de choritos encimados para reentrenar. Detalle en [`docs/estado-ml.md`](docs/estado-ml.md).
 
 ## 5. Arquitectura
 
