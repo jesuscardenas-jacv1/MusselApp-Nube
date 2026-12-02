@@ -491,5 +491,11 @@ Formato: `### AAAA-MM-DD · Nombre` y debajo qué se hizo, qué quedó pendiente
 - **Para conversar en el grupo:** al mover el tramo cambian choritos/m y cholgas/m (correcto: ind/m = conteo ÷
   tramo, igual que el conteo asistido de v1.3.2), pero confunde. Opciones: mostrar la cuenta bajo el campo, no
   recalcular y avisar, o pedir el tramo antes de contar y bloquearlo después. **Ramón prefiere la última.** No implementado.
+- **Prueba de model_v2 en el A33** (APK con #60 + #62 + #63, fotos M108–M110 desde la galería): **694–807 ms** por
+  conteo (meta 1,5 s), totales exactos (M110 27 de 27, M109 20 de 20, M108 20 de 20). Cambiar especie, deshacer,
+  agregar con toque y con presión larga, y "Usar el conteo" (tramo 19 cm → 137 choritos/m, 60 mm, 5 cholgas/m):
+  todo bien. Observación: al cambiar la foto se borran las detecciones, pero los campos del formulario quedan con los
+  números de la foto anterior hasta volver a usar el conteo. No se guardó ninguna muestra (falta la prueba de punta
+  a punta con el portal).
 - Pendiente: pre-etiquetar y corregir la especie de M106–M110 para `model_v3`; medir 10 conchas con regla para
   validar la talla.
