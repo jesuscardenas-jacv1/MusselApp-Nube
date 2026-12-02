@@ -498,5 +498,5 @@ Conteo con la app en terreno (50 choritos salvo la prueba 7):
 | 7 | 2 choritos + 1 cholga | 3 choritos (no reconoció la cholga) |
 
 - Confirma lo medido: separadas cuenta bien; **encimadas pierde ~15 %** (falta teselado y fotos encimadas en el entrenamiento); la cholga sigue siendo la debilidad.
-- Medidas a mano de 30 choritos del centro (conteo 1): promedio **61,7 mm** (55–75 mm, desv. 4,6 mm). Datos en `C:\MusselApp-fotos\terreno-2026-12-02\medidas_conteo1.csv` (fuera del repo). Sirven para validar el calibre de la app si hay foto de esos 30 con el cuadrado de 40 mm.
+- Medidas a mano de 30 choritos del centro (conteo 1): promedio **61,7 mm** (55–75 mm, desv. 4,8 mm). Datos en `C:\MusselApp-fotos\terreno-2026-12-02\medidas_conteo1.csv` (fuera del repo). Sirven para validar el calibre de la app si hay foto de esos 30 con el cuadrado de 40 mm.
 - Fotos de terreno en Drive (`dataset_v1/Subidas_lucas_terreno`); antes de usarlas para entrenar, confirmar que la empresa lo autoriza.
