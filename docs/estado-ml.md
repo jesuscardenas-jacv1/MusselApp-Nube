@@ -536,3 +536,14 @@ Conteo con la app en terreno (50 choritos salvo la prueba 7):
 - Confirma lo medido: separadas cuenta bien; **encimadas pierde ~15 %** (falta teselado y fotos encimadas en el entrenamiento); la cholga sigue siendo la debilidad.
 - Medidas a mano de 30 choritos del centro (conteo 1): promedio **61,7 mm** (55–75 mm, desv. 4,8 mm). Datos en `C:\MusselApp-fotos\terreno-2026-12-02\medidas_conteo1.csv` (fuera del repo). Sirven para validar el calibre de la app si hay foto de esos 30 con el cuadrado de 40 mm.
 - Fotos de terreno en Drive (`dataset_v1/Subidas_lucas_terreno`); antes de usarlas para entrenar, confirmar que la empresa lo autoriza.
+
+### 2026-12-05 · Ramón · ideas para después de la v2.0.0
+
+La presentación y la prueba en terreno salieron muy bien. Ideas que surgieron, para una versión futura (no
+implementadas; cada una necesita plan y OK del equipo):
+
+| Idea | Qué haría | Punto de partida |
+|---|---|---|
+| **Indicar si la foto sirve** | Apenas se saca la foto, un semáforo "Foto apta / Repetir foto" con el motivo: sin cuadrado de 40 mm, foto inclinada, borrosa, oscura o con conchas encimadas | Ya existen los avisos de `RevisionConteo` (sin referencia, inclinada, confianza baja). Faltan nitidez (varianza del laplaciano), luz y una medida de traslape entre recuadros |
+| **Calibre de cada chorito sobre la foto** | Mostrar los mm junto a cada recuadro (con un interruptor, como "Ver recuadros") y destacar las que están bajo la talla mínima | Cada detección ya guarda `largoMm` en Room y `mm` en Firestore: es solo dibujarlo, en la app y en "Ver detecciones" del portal |
+| **Notificaciones urgentes** | Avisar al supervisor al instante cuando llega una muestra con alerta grave (cholgas altas, bajo talla, fuera del área) | Push real al teléfono necesita Cloud Functions (plan Blaze, no permitido). Gratis: notificación del navegador mientras el portal está abierto, o una alerta destacada en la bandeja |
